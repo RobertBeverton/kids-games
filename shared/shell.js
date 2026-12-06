@@ -97,7 +97,7 @@
     get player() {
       const p = getActivePlayer();
       if (!p) return null;
-      return { name: p.name, age: getAge(p), ageBracket: getAgeBracket(p), theme: p.theme, avatar: getAvatarIndex(p) };
+      return { name: p.name, age: getAge(p), ageBracket: getAgeBracket(p), theme: p.theme, avatar: getAvatarIndex(p), hints: p.hints !== false };
     },
     get muted() { return muted; },
     get reducedMotion() {
@@ -265,6 +265,14 @@
     openOverlay('kg-player-overlay', '.kg-player-card[aria-current="true"], .kg-player-card');
   }
 
+  // Hints are per player and default on; only an explicit false turns them off.
+  function renderHints() {
+    const p = getActivePlayer(), on = !p || p.hints !== false;
+    document.querySelectorAll('#kg-hints-seg .kg-seg__opt').forEach(b => {
+      b.setAttribute('aria-pressed', String((b.dataset.hints === 'on') === on));
+    });
+  }
+
   function applyPlayer(player, silent) {
     setActivePlayer(player.name);
     const theme = applyTheme(player.theme);
@@ -412,6 +420,7 @@
     list.innerHTML = rows.length ? rows.join('') : '<p class="kg-gu-note">No players yet.</p>';
     applyTheme(document.documentElement.getAttribute('data-theme'));
     applyMotion();
+    renderHints();
     renderSound();
   }
 
@@ -514,6 +523,11 @@
       const b = e.target.closest('.kg-seg__opt'); if (!b) return;
       const theme = applyTheme(b.dataset.theme);
       const p = getActivePlayer(); if (p) savePlayer(p.name, { theme });
+    });
+    $('kg-hints-seg').addEventListener('click', (e) => {
+      const b = e.target.closest('.kg-seg__opt'); if (!b) return;
+      const p = getActivePlayer(); if (p) savePlayer(p.name, { hints: b.dataset.hints === 'on' });
+      renderHints();
     });
     $('kg-motion-seg').addEventListener('click', (e) => {
       const b = e.target.closest('.kg-seg__opt'); if (!b) return;
