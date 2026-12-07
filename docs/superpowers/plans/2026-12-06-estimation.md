@@ -35,7 +35,7 @@
 
 ### Task 0: Spike: hub fit, paint, name (**STOP gate 0**)
 
-1. `git fetch && git worktree add ../kids-games-estimation -b feature/estimation origin/master`. Work only there.
+1. `git fetch && git worktree add ../kids-games-quicklook -b feature/estimation origin/master`. Work only there.
 2. Baseline tests; create the build log with the number and date.
 3. Temporarily add a seventh fake tile to `hub.html` (copy Money's tile; `--others` +1; existing paint) and run Money's hub checks (or a throwaway script) at 360x640, 390x844, 768x1024, 1280x720, 844x390, Day and Dusk. Record what scrolls or clips.
 4. **Paint:** tokens.css has yellow, orange, red, blue, green, purple, pink; six games use six; yellow is also the press/current colour (`kg-iconbtn:active`, current player card, `kg-hold`), and Money's coins are yellow. A new game needs an **eighth** paint. Produce a swatch sheet of 3-4 candidate hues with Day and Dusk values and contrast ratios (>= 4.5:1 on the ground, both themes) next to the seven.

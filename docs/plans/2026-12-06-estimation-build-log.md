@@ -2,7 +2,7 @@
 
 ## 2026-12-06: Task 0 (hub spike)
 
-- Worktree `../kids-games-estimation`, branch `feature/estimation` from `origin/master` at `1bb9949` (Merge PR #27, Money).
+- Worktree `../kids-games-quicklook`, branch `feature/estimation` from `origin/master` at `1bb9949` (Merge PR #27, Money).
 - Baseline: `node --test games/*/tests/*.test.js` = **269 tests, 269 pass, 0 fail**, about 13 s.
 - Hub with a seventh tile (a Money clone, `--others: 6`), measured with Money's own hub checks (no scrolling, every tile on screen, tile >= 44 px, name not cut off) at 360x640, 390x844, 768x1024, 1280x720, 844x390, ages 5 and 9: **all pass.** Smallest tile at 360x640 is 328x58 (it is 328x67 with six tiles); at 844x390 the smallest is 93 wide (111 with six).
 - Paint: no free hue among the seven (yellow is the system's). Candidates measured (Day / Dusk): teal #00758A / #35D0DC; sky #0B7DB0 / #5CC8F2; brown #8A5A2B / #E0A872; lime #5F7A00 / #B5D83A. Text on paint: white on Day teal 5.37, ink on Dusk teal 9.85. Brown and lime fall to dE 6-8 from red/orange under colour-blindness simulation (existing worst pairs are 17-20), so they are out. Teal and sky pass.
