@@ -50,11 +50,11 @@ Everything the game can ask about lives in `games/money/js/items.js`, as plain d
 Tests (`games/money/tests`, run by `bash build.sh`; or `cd games/money/tests && node --test ./*.test.js`): the item data, the question and wall engines, the saved data and the drawings. `play-test.mjs` plays the built page in a real browser, every activity and level, and checks the hub tile (see its header for how to run it).
 
 ### Estimation
-Pick which of three numbers is about right, without working it out. It starts with "which is nearest to 8?", moves on to the nearest ten, then to rough sums such as 9 + 7. A wrong answer shows how to get there (round first, then add). The game moves each child up or down by itself, and a grown-up can press Easier or Harder on the results screen. Nothing is timed.
+Two activities, each with three levels. **How many?** flashes up some dots (ten-frames, dice faces, little groups) for a second or so, and the child picks how many there were; they get one free second look, and the flash gets shorter as they get better. **About how much?** asks which of three numbers is about right, without working it out. It starts with "which is nearest to 8?", moves on to the nearest ten, then to rough sums such as 9 + 7. A wrong answer shows how to get there (round first, then add). The game moves each child up or down by itself, and a grown-up can press Easier or Harder on the results screen. There is never a countdown.
 
 This is practice, not a proven way to teach estimating. More activities are planned: see `docs/superpowers/specs/2026-12-06-estimation-design.md`.
 
-Tests (`games/estimation/tests`, run by `bash build.sh`): the questions, the ladder and the saved data. `play-test.mjs` plays the built page in a real browser. `node tools/estimation-pool.mjs` counts how many different questions each level has.
+Tests (`games/estimation/tests`, run by `bash build.sh`): the questions and dot pictures, the ladder and the saved data. `play-test.mjs` plays the built page in a real browser. `node tools/estimation-pool.mjs` counts how many different questions each level has.
 
 ## Tech
 

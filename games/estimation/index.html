@@ -14,14 +14,22 @@
 
 <div id="es-app">
 
-  <!-- SCREEN 1: start. One activity so far, so there is nothing to choose. -->
+  <!-- SCREEN 1: start -->
   <div id="es-settings" class="kg-screen es-screen">
     <div class="kg-wrap es-centre">
       <h1 class="kg-title kg-title--paint"><svg class="mk" aria-hidden="true"><use href="#m-estimation"/></svg>Estimation</h1>
-      <p class="es-intro">Pick the one that is about right.</p>
-      <div class="es-example" role="img" aria-label="12 is 2 from 10 and 3 from 15, so 10 is nearest.">
+      <div class="kg-seg es-acts" id="es-acts" role="group" aria-label="What shall we do?">
+        <button type="button" class="kg-seg__opt" data-activity="about" aria-pressed="true">About how much?</button>
+        <button type="button" class="kg-seg__opt" data-activity="how" aria-pressed="false">How many?</button>
+      </div>
+      <p class="es-intro" id="es-intro">Pick the one that is about right.</p>
+      <div class="es-example" id="es-example-about" role="img" aria-label="12 is 2 from 10 and 3 from 15, so 10 is nearest.">
         <div class="es-line" id="es-example" aria-hidden="true"></div>
         <p class="es-why" aria-hidden="true">10 is nearest.</p>
+      </div>
+      <div class="es-example" id="es-example-how" role="img" aria-label="A ten frame with 7 dots: 5 and 2." hidden>
+        <div class="es-example-dots" id="es-example-dots" aria-hidden="true"></div>
+        <p class="es-why" aria-hidden="true">7 = 5 + 2</p>
       </div>
     </div>
     <div class="kg-dock">
@@ -31,12 +39,16 @@
 
   <!-- SCREEN 2: the game -->
   <div id="es-game" class="kg-screen es-screen es-screen--game" hidden>
-    <div class="kg-wrap es-play">
+    <div class="kg-wrap es-play" id="es-play-area">
       <div class="kg-hud">
         <button type="button" class="kg-iconbtn" id="es-stop" aria-label="Stop playing"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
         <span class="kg-squares" id="es-progress" role="img"></span>
       </div>
       <p class="es-figure" id="es-figure"></p>
+      <div class="es-stage" id="es-stage" hidden>
+        <div class="es-flash" id="es-flash" role="img" aria-label="A picture of dots"></div>
+        <button type="button" class="kg-btn es-look" id="es-look">Look</button>
+      </div>
       <h2 class="es-prompt" id="es-prompt" tabindex="-1"></h2>
       <div class="kg-tiles es-tiles" id="es-tiles" role="group" aria-label="Choices"></div>
       <div class="es-reveal" id="es-reveal" hidden>
@@ -44,6 +56,7 @@
         <div class="es-line" id="es-line" aria-hidden="true"></div>
       </div>
       <div class="es-nextdock">
+        <button type="button" class="kg-btn kg-btn--ghost" id="es-again-look" hidden><svg class="ic" aria-hidden="true"><use href="#i-replay"/></svg><span>Look again</span></button>
         <button type="button" class="kg-btn" id="es-next" hidden><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span>Next</span></button>
       </div>
     </div>

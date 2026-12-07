@@ -56,3 +56,13 @@
 - Start page looked empty: now centred, with the game mark and an example number line.
 - A wrong answer on a number question now shows why: a close-up line between the two nearest choices with the jump to each ("2 from 25. 3 from 30."). Sums keep their rounding explanation.
 - Sideways phone: Next moved to the top row. Verified with the play-test (820 checks).
+
+## 2026-12-07: How many? levels 1 to 3
+
+Rob merged PR 1 (#29) and asked for How many? next. Built to the plan's "PR 2" scope.
+
+- Ruling: "never repeat a count in a round" cannot hold (level 1 has five counts, a round has ten questions): never the same count twice in a row instead. Cost if wrong: counts feel repetitive.
+- Ruling: the four choices are neighbouring numbers, low to high, answer in each place equally often. Cost if wrong: too close for the youngest.
+- Ruling: scattered dots are 2 to 4 groups of 2 to 5, each laid out like a die face in its own quarter; no free scatter until level 4+. Cost if wrong: groups too easy.
+- Ruling: About how much? keeps its place at the top of the save, How many? sits under `how`, so existing progress carries over untouched.
+- Ruling: the flash times change only when a round is finished. The results line shows the frames/dice time, not the scatter time.
