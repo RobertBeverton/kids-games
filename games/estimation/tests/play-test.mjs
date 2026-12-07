@@ -17,7 +17,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const { chromium } = await import(process.env.PLAYWRIGHT_CORE || 'playwright-core');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
-const PAGE = process.env.PAGE || pathToFileURL(path.join(ROOT, 'docs', 'estimation.html')).href;
+const { serveDocs } = await import(pathToFileURL(path.join(ROOT, 'tools', 'serve-docs.mjs')).href);
+const SITE = await serveDocs(path.join(ROOT, 'docs'));
+const PAGE = process.env.PAGE || SITE + 'estimation.html';
 const { STEPS, seededRng, planRound, buildRound, buildHowRound, revealText, regroupText } = await import(pathToFileURL(path.join(ROOT, 'games', 'estimation', 'js', 'engine.js')).href);
 const failures = [], errors = [];
 let checks = 0;
@@ -238,8 +240,7 @@ for (const size of [[360, 640], [844, 390]]) {
 // ---- 5: the hub ----
 {
   const { ctx, page } = await open();
-  await page.goto(process.env.HUB || pathToFileURL(path.join(ROOT, 'docs', 'index.html')).href);
-  // recorded on the hub itself: storage written on one file:// page is not always there yet on the next (seen in CI)
+  await page.goto(process.env.HUB || SITE + 'index.html');
   await page.evaluate(() => window.KidsGames.recordSession('estimation'));
   await page.reload();
   const tile = page.locator('.mark[data-game="estimation"]');

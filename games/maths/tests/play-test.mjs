@@ -20,7 +20,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const { chromium } = await import(process.env.PLAYWRIGHT_CORE || 'playwright-core');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
-const DOCS = (f) => pathToFileURL(path.join(ROOT, process.env.DOCS || 'docs', f)).href;
+const { serveDocs } = await import(pathToFileURL(path.join(ROOT, 'tools', 'serve-docs.mjs')).href);
+const SITE = await serveDocs(path.join(ROOT, process.env.DOCS || 'docs'));
+const DOCS = (f) => SITE + f;
 const PER = Number(process.env.PER || 350);
 const P = 'maths';
 const issues = [];

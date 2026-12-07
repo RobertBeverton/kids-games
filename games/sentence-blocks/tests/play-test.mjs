@@ -26,8 +26,10 @@ import { composeSentence, tileOf, SLOT_ORDER, STAGES } from '../js/engine.js';
 
 const { chromium } = await import(process.env.PLAYWRIGHT_CORE || 'playwright-core');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
-const URL = process.env.PAGE || pathToFileURL(path.join(ROOT, 'docs', 'sentence-blocks.html')).href;
-const HUB = process.env.HUB || pathToFileURL(path.join(ROOT, 'docs', 'index.html')).href;
+const { serveDocs } = await import(pathToFileURL(path.join(ROOT, 'tools', 'serve-docs.mjs')).href);
+const SITE = await serveDocs(path.join(ROOT, 'docs'));
+const URL = process.env.PAGE || SITE + 'sentence-blocks.html';
+const HUB = process.env.HUB || SITE + 'index.html';
 const SENTENCE = /^[A-Z][a-z]*( [a-z]+)* (is|are) [a-z]+( (a|an) [a-z]+( [a-z]+)?| [a-z]+)?( (in|on|at) (the |a )?[a-z]+)?\.$/;
 const failures = [];
 const fail = (m) => { if (failures.length < 80) failures.push(m); };

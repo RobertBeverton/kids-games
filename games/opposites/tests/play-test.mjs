@@ -25,7 +25,9 @@ import { parseWords } from '../../../tools/opposites-lib.mjs';
 
 const { chromium } = await import(process.env.PLAYWRIGHT_CORE || 'playwright-core');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
-const URL = process.env.PAGE || pathToFileURL(path.join(ROOT, 'docs', 'opposites.html')).href;
+const { serveDocs } = await import(pathToFileURL(path.join(ROOT, 'tools', 'serve-docs.mjs')).href);
+const SITE = await serveDocs(path.join(ROOT, 'docs'));
+const URL = process.env.PAGE || SITE + 'opposites.html';
 // Expected data comes from the SOURCE list files, not from the page, so the test also proves the embedded copy is right.
 const { entries } = parseWords(fs.readFileSync(`${ROOT}/tools/opposites-words.txt`, 'utf8'));
 const readMap = (file) => {
