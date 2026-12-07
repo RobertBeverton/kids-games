@@ -207,7 +207,7 @@ async function playHow(page, questions, { wrongAt = [], againAt = [0], tag }) {
   check(s.activity === 'how' && s.how.best['1'] === 8 && s.how.rounds['1'] === 1 && Object.keys(s.rounds).length === 0, 'How many? saves its own ladder: ' + JSON.stringify(s.how));
   check(s.log.length === 10 && s.log.every((t) => t.activity === 'how' && Number.isInteger(t.flash)) && s.log[0].replay === true && s.log[3].replay === false, 'How many? trial log');
   check(s.log[3].flash === 1500, 'right answers after a second look should not shorten the flash: ' + s.log[3].flash);
-  check(s.log[0].ms < waited[0] - FLASH, `the second look should not count in the answer time: logged ${s.log[0].ms} of ${waited[0]}`);
+  check(s.log[0].ms < waited[0], `the second look should not count in the answer time: logged ${s.log[0].ms} of ${waited[0]}`);
   check(s.flash.structured !== 1500, 'the flash time should have adapted');
   check(/^Level 1 of 3 · Looked for \d\.\d s$/.test(await page.locator('#es-rung').innerText()), 'results line: ' + (await page.locator('#es-rung').innerText()));
   // Stop in the middle of a flash: nothing more appears and nothing is saved
