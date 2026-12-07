@@ -1,4 +1,4 @@
-// Pure rules for Estimation: no DOM, storage, timers or Math.random. Names must be unique across this file, pictures.js and main.js.
+// Pure rules for Estimation: no DOM, storage, timers or Math.random. Names must be unique across this file and main.js.
 
 export const ROUND_LENGTH = 10;
 export const TOP_RUNG = 3;               // rungs built so far
@@ -34,7 +34,7 @@ export function normaliseSave(raw, player) {
     bad: Number.isInteger(r.bad) && r.bad > 0 ? Math.min(r.bad, DEMOTE_ROUNDS) : 0,
     rounds: perRung(r.rounds, 1e6),
     best: perRung(r.best, ROUND_LENGTH),
-    last: /^\d{4}-\d\d-\d\d$/.test(r.last) ? r.last : null,
+    last: /^\d{4}-\d\d-\d\d$/.test(r.last) && !Number.isNaN(Date.parse(r.last)) ? r.last : null,
     log: Array.isArray(r.log) ? r.log.filter(isMap).slice(-LOG_MAX) : [],
   };
 }
@@ -104,6 +104,7 @@ export function poolFor(rung) {
     for (const a of span(3, 39)) for (const b of span(3, 39)) for (const op of ['+', '-']) {
       const sign = op === '+' ? 1 : -1, exact = a + sign * b, best = nearestTo(exact, 5);
       // rounding each number first must give the same answer, or the taught strategy would be marked wrong
+      if (a % 5 === 0 && b % 5 === 0) continue;   // nothing to round
       if (exact < 6 || exact > 40 || Math.abs(exact - best) > 1.5 || nearestTo(a, 5) + sign * nearestTo(b, 5) !== best) continue;
       pool.push({ text: `${a} ${op} ${b}`, a, b, op, exact });
     }
@@ -114,10 +115,14 @@ export function poolFor(rung) {
   return (POOLS[rung] = pool);
 }
 
-// The answer's position is picked first, then a question whose lowest option stays at 0 or above.
+// The answer's position is picked first, then a question that fits it: no option below 0, and the number between the end options
+// (otherwise the end tile next to it is the answer without any judging).
 export function buildAbout(rung, rng, used = new Set()) {
   const step = STEPS[rung], slot = Math.floor(rng() * 3);
-  let pool = poolFor(rung).filter((q) => !used.has(q.text) && nearestTo(q.exact, step) >= slot * step);
+  let pool = poolFor(rung).filter((q) => {
+    const best = nearestTo(q.exact, step);
+    return !used.has(q.text) && best >= slot * step && (slot !== 0 || q.exact >= best) && (slot !== 2 || q.exact <= best);
+  });
   if (rung === 3) { const onBench = rng() < BENCH_SHARE; pool = pool.filter((q) => (q.exact % step === 0) === onBench); }
   const q = pool[Math.floor(rng() * pool.length)];
   used.add(q.text);
@@ -133,10 +138,12 @@ export function buildRound(plan, rng) {
 // The reveal teaches the strategy: round first, then work it out.
 export function revealText(q) {
   const best = q.options[q.answerIndex];
-  if (q.rung !== 3) return `${q.a} is nearest ${best}.`;
+  if (q.rung !== 3) return `${q.a} is nearest to ${best}.`;
+  const sign = q.op === '-' ? '−' : '+';
+  if (q.exact === best) return `${q.a} ${sign} ${q.b} = ${best}.`;
   const [ra, rb] = [nearestTo(q.a, 5), nearestTo(q.b, 5)];
   const rounded = [[q.a, ra], [q.b, rb]].filter(([n, r]) => n !== r).map(([n, r]) => `${n} is about ${r}.\n`).join('');
-  return `${rounded}${ra} ${q.op === '-' ? '−' : '+'} ${rb} = ${best}, so about ${best}.`;
+  return `${rounded}${ra} ${sign} ${rb} = ${best}, so about ${best}.`;
 }
 
 // mulberry32: the page uses it only for ?seed= (the browser test); tests use it to replay a failure.

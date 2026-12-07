@@ -6,7 +6,7 @@ const RIGHT_PAUSE_MS = 900;
 const $ = (id) => document.getElementById(id);
 const sfx = (n) => { if (window.KidsGames) window.KidsGames.sfx(n); };
 const say = (t) => { if (window.KidsGames) window.KidsGames.say(t); };
-const today = () => new Date().toLocaleDateString('en-CA');   // local YYYY-MM-DD
+const today = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-'); };   // local date
 const seed = new URLSearchParams(location.search).get('seed');
 const random = seed === null ? Math.random : seededRng(Number(seed));   // ?seed= is for the browser test
 

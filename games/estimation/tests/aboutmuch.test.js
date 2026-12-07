@@ -61,7 +61,23 @@ it('builds a round from its plan', () => {
 });
 
 it('explains the strategy, not just the answer', () => {
-  assert.equal(revealText({ rung: 1, a: 8, exact: 8, options: [5, 10, 15], answerIndex: 1 }), '8 is nearest 10.');
+  assert.equal(revealText({ rung: 1, a: 8, exact: 8, options: [5, 10, 15], answerIndex: 1 }), '8 is nearest to 10.');
   assert.equal(revealText({ rung: 3, a: 9, b: 7, op: '+', exact: 16, options: [10, 15, 20], answerIndex: 1 }), '9 is about 10.\n7 is about 5.\n10 + 5 = 15, so about 15.');
   assert.equal(revealText({ rung: 3, a: 20, b: 6, op: '-', exact: 14, options: [15, 20, 25], answerIndex: 0 }), '6 is about 5.\n20 − 5 = 15, so about 15.');
+});
+
+it('always puts the number between the lowest and highest choice, so the child has to judge', () => {
+  for (const rung of [1, 2, 3]) {
+    for (const q of many(rung)) {
+      if (q.exact % STEPS[rung] !== 0) assert.ok(q.options[0] < q.exact && q.exact < q.options[2], `${q.text}: ${q.options}`);
+    }
+  }
+});
+
+it('never asks a sum with nothing to round', () => {
+  assert.ok(poolFor(3).every((q) => q.a % 5 !== 0 || q.b % 5 !== 0));
+});
+
+it('shows a sum that lands on a benchmark as it is, without calling it an estimate', () => {
+  assert.equal(revealText({ rung: 3, a: 3, b: 7, op: '+', exact: 10, options: [5, 10, 15], answerIndex: 1 }), '3 + 7 = 10.');
 });

@@ -11,7 +11,7 @@
 .es-prompt { margin: 0 0 auto; text-align: center; font-size: var(--t-lead); }
 .es-tiles { --cols: 3; }
 .es-tiles > .kg-tile:last-child:nth-child(odd) { grid-column: auto; }   /* three in a row, not two and a wide one */
-.es-tiles .kg-tile { min-height: 96px; font-size: 2rem; font-weight: 700; }
+.es-tiles .kg-tile { min-height: 96px; font-size: 2rem; font-weight: 700; padding-top: var(--s4); }   /* digits sit clear of the tick */
 .es-reveal { min-height: 120px; text-align: center; }
 .es-reveal[hidden] { display: block !important; visibility: hidden; }   /* keeps the tiles still when the reveal appears */
 .es-why { margin: 0 0 var(--s2); font-size: var(--t-body); white-space: pre-line; }

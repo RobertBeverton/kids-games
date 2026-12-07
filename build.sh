@@ -140,7 +140,8 @@ _cleanup() {
   rm -f "${TOKENS_BUILT:-}" "$JS_TEMP" "$CSS_TEMP" "$SHELL_JS_TEMP" "$JS_COMBINED" \
         "${MATHS_JS_TEMP:-}" "${MATHS_CSS_TEMP:-}" "${MATHS_JS_COMBINED:-}" \
         "${SB_JS_TEMP:-}" "${SB_CSS_TEMP:-}" "${SB_JS_COMBINED:-}" \
-        "${MO_JS_TEMP:-}" "${MO_CSS_TEMP:-}" "${MO_JS_COMBINED:-}" \n        "${ES_JS_TEMP:-}" "${ES_CSS_TEMP:-}" "${ES_JS_COMBINED:-}"
+        "${MO_JS_TEMP:-}" "${MO_CSS_TEMP:-}" "${MO_JS_COMBINED:-}" \
+        "${ES_JS_TEMP:-}" "${ES_CSS_TEMP:-}" "${ES_JS_COMBINED:-}"
 }
 trap _cleanup EXIT
 

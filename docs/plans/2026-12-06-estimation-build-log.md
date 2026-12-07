@@ -40,3 +40,12 @@
 
 - Hub tile and a code-drawn mark (two wavy lines in a circle). Maths, Money and Sentence Blocks play-tests now expect seven tiles.
 - Verified: all six games with browser tests pass on the rebuilt pages (Type Trainer has none).
+
+## 2026-12-07: final review and fix pass
+
+- Fixed (important): about a third of questions had the number outside all three choices, so the end tile was a giveaway. The number now sits between the end choices.
+- Fixed (small): sums with both numbers multiples of 5 removed (rung 3 is now 543 sums); a sum landing on a benchmark is shown as a sum, not an estimate; "nearest to"; shorter start line; digits clear of the tick; impossible saved dates ignored; local date built by hand; stray `\n` in `build.sh`; stale comment.
+- Open, Rob's call: the promotion rule lets about 75% accuracy through, and an uneven child can bounce between rungs with the drop unannounced.
+- Open, watch in play: in about half of the sums, a child who rounds to the nearest ten would pick a different choice (the game teaches rounding to five).
+- Not checked: a real screen reader.
+- Verified: 303 unit tests, Estimation play-test (805 checks), screenshots at 360x640 and 844x390.

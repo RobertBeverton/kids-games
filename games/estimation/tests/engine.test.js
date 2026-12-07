@@ -88,3 +88,8 @@ describe('trial log', () => {
     assert.deepEqual([s.log.length, s.log[0].i, s.log.at(-1).i], [LOG_MAX, 50, 249]);
   });
 });
+
+it('an impossible stored date is ignored, not counted as a long break', () => {
+  const s = normaliseSave({ rung: 3, last: '2026-13-01' }, null);
+  assert.deepEqual([s.last, applyGap(s, DAY).rung], [null, 3]);
+});
