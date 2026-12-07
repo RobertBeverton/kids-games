@@ -1,10 +1,9 @@
 // Estimation: screens and timers
-import { ROUND_LENGTH, TOP_RUNG, STEPS, LOOK_DELAY_MS, MASK_MS, normaliseSave, applyGap, trackOf, putTrack, planRound, buildRound, buildHowRound, afterRound, setRung, pushTrial, revealText, regroupText, familyOf, nextFlash, afterPromotion, seededRng } from './engine.js';
-import { dotsSvg } from './pictures.js';
+import { ROUND_LENGTH, STEPS, LOOK_DELAY_MS, MASK_MS, normaliseSave, applyGap, trackOf, putTrack, planRound, buildRound, buildHowRound, afterRound, setRung, pushTrial, revealText, regroupText, nextFlash, afterPromotion, pointsFor, seededRng } from './engine.js';
+import { dotsSvg, maskSvg } from './pictures.js';
 
 const GAME_ID = 'estimation';
 const RIGHT_PAUSE_MS = 900;
-const ACTIVITY_INTRO = { about: 'Pick the one that is about right.', how: 'Look quickly. How many did you see?' };
 const $ = (id) => document.getElementById(id);
 const sfx = (n) => { if (window.KidsGames) window.KidsGames.sfx(n); };
 const say = (t) => { if (window.KidsGames) window.KidsGames.say(t); };
@@ -31,9 +30,10 @@ function squares(on) { return Array.from({ length: ROUND_LENGTH }, (_, i) => (i 
 
 function showActivity() {
   for (const b of $('es-acts').children) b.setAttribute('aria-pressed', String(b.dataset.activity === save.activity));
-  $('es-intro').textContent = ACTIVITY_INTRO[save.activity];
   $('es-example-about').hidden = save.activity !== 'about';
   $('es-example-how').hidden = save.activity !== 'how';
+  const { rung } = trackOf(save, save.activity);
+  for (const b of $('es-levels').children) b.setAttribute('aria-pressed', String(Number(b.dataset.level) === rung));
 }
 
 // ---- a round ----
@@ -44,7 +44,7 @@ function clearTimers() { if (round) round.timers.splice(0).forEach(clearTimeout)
 function startRound() {
   const activity = save.activity;
   const plan = planRound(trackOf(save, activity).rung, random);
-  round = { activity, questions: activity === 'how' ? buildHowRound(plan, random) : buildRound(plan, random), i: 0, results: [], trials: [], flash: { ...save.flash }, streak: { structured: 0, scatter: 0 }, timers: [] };
+  round = { activity, questions: activity === 'how' ? buildHowRound(plan, random) : buildRound(plan, random), i: 0, results: [], trials: [], flash: save.flash, streak: 0, timers: [] };
   $('es-play-area').classList.toggle('es-play--how', activity === 'how');
   $('es-tiles').style.setProperty('--cols', activity === 'how' ? 4 : 3);
   showScreen('es-game');
@@ -87,7 +87,7 @@ function showChoices() {
   round.shownAt = performance.now();
 }
 
-// Tap, short wait, the picture, a short blank, then the choices. A second look replays it with the choices put away.
+// Tap, short wait, the picture, a jumble of dots to wipe it, then the choices. A second look replays it with the choices put away.
 function flash() {
   const q = round.questions[round.i], began = performance.now();
   $('es-look').hidden = true;
@@ -97,15 +97,16 @@ function flash() {
   later(() => {
     $('es-flash').innerHTML = dotsSvg(q);
     later(() => {
-      $('es-flash').innerHTML = '';
+      $('es-flash').innerHTML = maskSvg();
       later(() => {
+        $('es-flash').innerHTML = '';
         if (!$('es-tiles').children.length) showChoices();
         else round.shownAt += performance.now() - began;   // a second look is not thinking time
         $('es-tiles').style.visibility = '';
         $('es-again-look').hidden = round.replayed;
         say('Pick how many.');
       }, MASK_MS);
-    }, fixedFlash || round.flash[familyOf(q)]);
+    }, fixedFlash || round.flash);
   }, LOOK_DELAY_MS);
 }
 
@@ -126,15 +127,16 @@ function answer(tile) {
   round.answered = true;
   const q = round.questions[round.i], how = round.activity === 'how';
   const chosen = Number(tile.dataset.i), ok = chosen === q.answerIndex;
-  round.results.push({ rung: q.rung, ok });
+  const result = { rung: q.rung, ok };
+  round.results.push(result);
   const trial = { t: Date.now(), activity: round.activity, rung: q.rung, q: q.text, ok, ms: Math.round(performance.now() - round.shownAt), dist: chosen - q.answerIndex };
   if (how) {
-    const family = familyOf(q);
-    Object.assign(trial, { replay: round.replayed, flash: round.flash[family] });
+    result.points = pointsFor(ok, trial.ms, round.replayed);
+    Object.assign(trial, { replay: round.replayed, flash: round.flash, points: result.points });
     if (!(ok && round.replayed)) {   // right after a second look says nothing about whether the flash can be shorter
-      round.streak[family] = ok ? round.streak[family] + 1 : 0;
-      round.flash[family] = nextFlash(round.flash[family], family, ok, round.streak[family]);
-      round.streak[family] %= 3;
+      round.streak = ok ? round.streak + 1 : 0;
+      round.flash = nextFlash(round.flash, ok, round.streak);
+      round.streak %= 3;
     }
   }
   round.trials.push(trial);
@@ -171,42 +173,25 @@ function next() {
 
 function finishRound() {
   const { activity } = round;
-  const score = round.results.filter((r) => r.ok).length;
-  const { save: track, moved: step } = afterRound(trackOf(save, activity), round.results, today());
+  const how = activity === 'how';
+  const score = round.results.reduce((sum, r) => sum + (how ? r.points : r.ok ? 1 : 0), 0);
+  const bestOf = (track) => (how ? track.points : track.best);
+  const before = trackOf(save, activity), rungPlayed = before.rung;
+  const { save: track, moved: step } = afterRound(before, round.results, today());
   save = round.trials.reduce(pushTrial, putTrack(save, activity, track));
-  if (activity === 'how') {
-    const ease = step === 1 ? afterPromotion : (ms) => ms;
-    save.flash = { structured: ease(round.flash.structured, 'structured'), scatter: ease(round.flash.scatter, 'scatter') };
-  }
-  const rungPlayed = trackOf(save, activity).rung - step;
+  if (how) save.flash = step === 1 ? afterPromotion(round.flash) : round.flash;
   persist();
   try { if (window.KidsGames) window.KidsGames.recordSession(GAME_ID); } catch (e) { /* no hub square, but play goes on */ }
   clearTimers();
   round = null;
+  const best = bestOf(trackOf(save, activity))[rungPlayed];
+  const beaten = how && score > (bestOf(before)[rungPlayed] || 0) && rungPlayed in bestOf(before);
   $('es-done-squares').innerHTML = squares(ROUND_LENGTH);
-  $('es-score').textContent = score + ' right. Your best: ' + trackOf(save, activity).best[rungPlayed] + '.';
+  $('es-score').textContent = score + (how ? ' points. ' : ' right. ') + (beaten ? 'New best!' : 'Your best: ' + best + '.');
   $('es-harder').hidden = step !== 1;
-  showRung();
   showScreen('es-results');
   sfx('win');
   $('es-again').focus({ preventScroll: true });
-}
-
-function showRung() {
-  const { rung } = trackOf(save, save.activity);
-  const looked = save.activity === 'how' ? ' · Looked for ' + (save.flash.structured / 1000).toFixed(1) + ' s' : '';
-  $('es-rung').textContent = 'Level ' + rung + ' of ' + TOP_RUNG + looked;
-  $('es-easier').disabled = rung <= 1;
-  $('es-tougher').disabled = rung >= TOP_RUNG;
-}
-function changeRung(delta) {
-  const track = setRung(trackOf(save, save.activity), delta);
-  save = { ...putTrack(save, save.activity, track), last: today() };
-  persist();
-  $('es-harder').hidden = true;
-  showRung();
-  sfx('tap');
-  say($('es-rung').textContent);
 }
 
 // Leaving mid-round saves nothing: no square, no best, no ladder move, no change to the flash time.
@@ -232,8 +217,18 @@ $('es-next').addEventListener('click', () => { sfx('tap'); next(); });
 $('es-look').addEventListener('click', () => { if (round) { sfx('tap'); flash(); } });
 $('es-again-look').addEventListener('click', () => { if (round && !round.answered) { round.replayed = true; sfx('tap'); flash(); } });
 $('es-tiles').addEventListener('click', (e) => { const t = e.target.closest('.kg-tile'); if (t) answer(t); });
-$('es-easier').addEventListener('click', () => changeRung(-1));
-$('es-tougher').addEventListener('click', () => changeRung(1));
+// Picking a level starts its record afresh; tapping the one already picked changes nothing.
+$('es-levels').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-level]');
+  if (!b) return;
+  const track = trackOf(save, save.activity), delta = Number(b.dataset.level) - track.rung;
+  if (delta) {
+    save = { ...putTrack(save, save.activity, setRung(track, delta)), last: today() };
+    persist();
+    showActivity();
+  }
+  sfx('tap');
+});
 
 drawLine($('es-example'), 12, 5);
 $('es-example-dots').innerHTML = dotsSvg({ n: 7, layout: 'frame' });

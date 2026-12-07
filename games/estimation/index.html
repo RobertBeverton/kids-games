@@ -22,7 +22,6 @@
         <button type="button" class="kg-seg__opt" data-activity="about" aria-pressed="true">About how much?</button>
         <button type="button" class="kg-seg__opt" data-activity="how" aria-pressed="false">How many?</button>
       </div>
-      <p class="es-intro" id="es-intro">Pick the one that is about right.</p>
       <div class="es-example" id="es-example-about" role="img" aria-label="12 is 2 from 10 and 3 from 15, so 10 is nearest.">
         <div class="es-line" id="es-example" aria-hidden="true"></div>
         <p class="es-why" aria-hidden="true">10 is nearest.</p>
@@ -30,6 +29,11 @@
       <div class="es-example" id="es-example-how" role="img" aria-label="A ten frame with 7 dots: 5 and 2." hidden>
         <div class="es-example-dots" id="es-example-dots" aria-hidden="true"></div>
         <p class="es-why" aria-hidden="true">7 = 5 + 2</p>
+      </div>
+      <div class="kg-seg es-acts es-levels" id="es-levels" role="group" aria-label="How tricky">
+        <button type="button" class="kg-seg__opt" data-level="1" aria-pressed="false" aria-label="Level 1"><span class="kg-squares" aria-hidden="true"><i class="on"></i><i></i><i></i></span></button>
+        <button type="button" class="kg-seg__opt" data-level="2" aria-pressed="false" aria-label="Level 2"><span class="kg-squares" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i></span></button>
+        <button type="button" class="kg-seg__opt" data-level="3" aria-pressed="false" aria-label="Level 3"><span class="kg-squares" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i></span></button>
       </div>
     </div>
     <div class="kg-dock">
@@ -72,11 +76,6 @@
       <div class="kg-actions">
         <button type="button" class="kg-btn" id="es-again"><svg class="ic" aria-hidden="true"><use href="#i-replay"/></svg><span>Play again</span></button>
         <button type="button" class="kg-btn kg-btn--ghost" id="es-done"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg><span>Done</span></button>
-      </div>
-      <div class="es-ladder">
-        <p id="es-rung"></p>
-        <button type="button" class="kg-btn kg-btn--ghost" id="es-easier">Easier</button>
-        <button type="button" class="kg-btn kg-btn--ghost" id="es-tougher">Harder</button>
       </div>
     </div>
   </div>

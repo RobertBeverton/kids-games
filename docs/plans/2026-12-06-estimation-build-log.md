@@ -67,3 +67,11 @@ Rob merged PR 1 (#29) and asked for How many? next. Built to the plan's "PR 2" s
 - Ruling: About how much? keeps its place at the top of the save, How many? sits under `how`, so existing progress carries over untouched.
 - Ruling: the flash time adapts during a round and is saved when the round finishes. The results line shows the frames/dice time, not the scatter time.
 - Review fixes: choices outside the level gave the answer away (level 1, "6 7 8 9" always meant 6); a right answer after Look again no longer shortens the flash; second looks no longer count in answer time; the group explanation reads in picture order; small groups no longer line up into one row.
+
+## 2026-12-07: changes after first play
+
+Design: `docs/superpowers/specs/2026-12-07-estimation-first-feedback-design.md`.
+
+- Ruling: one flash time instead of two; an older save keeps its frames-and-dice time. Cost if wrong: three dice start too fast for a child tuned on one die (a wrong answer lengthens it).
+- Ruling: the sentence under the activity buttons is gone, to make room for the level buttons; the worked example says the same. Cost if wrong: a grown-up has less to go on.
+- Ruling: the first How many? round says "Your best", "New best!" only when an earlier best is beaten.
