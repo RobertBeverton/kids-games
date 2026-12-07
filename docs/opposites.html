@@ -773,6 +773,14 @@ button { font: inherit; color: inherit; }
       </div>
     </section>
 
+    <section class="kg-group" aria-labelledby="kg-g-hints">
+      <h3 id="kg-g-hints" class="kg-label">Hints</h3>
+      <div class="kg-seg" role="group" aria-label="Hints" id="kg-hints-seg">
+        <button type="button" class="kg-seg__opt" data-hints="on" aria-pressed="true"><span>Hints on</span></button>
+        <button type="button" class="kg-seg__opt" data-hints="off" aria-pressed="false"><span>Hints off</span></button>
+      </div>
+    </section>
+
     <section class="kg-group" aria-labelledby="kg-g-motion">
       <h3 id="kg-g-motion" class="kg-label">Movement and sound</h3>
       <div class="kg-seg" role="group" aria-label="Movement" id="kg-motion-seg">
@@ -804,7 +812,7 @@ button { font: inherit; color: inherit; }
         Feedback or bug? Raise it on GitHub
         <svg class="ic ic--sm"><use href="#i-link"/></svg>
       </a>
-      <p>Version 5bc9c76 07 Dec 10:49</p>
+      <p>Version 0b4170f 07 Dec 16:04</p>
     </section>
   </div>
 </div>
@@ -1172,7 +1180,7 @@ function migrateMathsMerge() {
     get player() {
       const p = getActivePlayer();
       if (!p) return null;
-      return { name: p.name, age: getAge(p), ageBracket: getAgeBracket(p), theme: p.theme, avatar: getAvatarIndex(p) };
+      return { name: p.name, age: getAge(p), ageBracket: getAgeBracket(p), theme: p.theme, avatar: getAvatarIndex(p), hints: p.hints !== false };
     },
     get muted() { return muted; },
     get reducedMotion() {
@@ -1340,6 +1348,14 @@ function migrateMathsMerge() {
     openOverlay('kg-player-overlay', '.kg-player-card[aria-current="true"], .kg-player-card');
   }
 
+  // Hints are per player and default on; only an explicit false turns them off.
+  function renderHints() {
+    const p = getActivePlayer(), on = !p || p.hints !== false;
+    document.querySelectorAll('#kg-hints-seg .kg-seg__opt').forEach(b => {
+      b.setAttribute('aria-pressed', String((b.dataset.hints === 'on') === on));
+    });
+  }
+
   function applyPlayer(player, silent) {
     setActivePlayer(player.name);
     const theme = applyTheme(player.theme);
@@ -1487,6 +1503,7 @@ function migrateMathsMerge() {
     list.innerHTML = rows.length ? rows.join('') : '<p class="kg-gu-note">No players yet.</p>';
     applyTheme(document.documentElement.getAttribute('data-theme'));
     applyMotion();
+    renderHints();
     renderSound();
   }
 
@@ -1589,6 +1606,11 @@ function migrateMathsMerge() {
       const b = e.target.closest('.kg-seg__opt'); if (!b) return;
       const theme = applyTheme(b.dataset.theme);
       const p = getActivePlayer(); if (p) savePlayer(p.name, { theme });
+    });
+    $('kg-hints-seg').addEventListener('click', (e) => {
+      const b = e.target.closest('.kg-seg__opt'); if (!b) return;
+      const p = getActivePlayer(); if (p) savePlayer(p.name, { hints: b.dataset.hints === 'on' });
+      renderHints();
     });
     $('kg-motion-seg').addEventListener('click', (e) => {
       const b = e.target.closest('.kg-seg__opt'); if (!b) return;

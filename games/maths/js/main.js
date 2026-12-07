@@ -218,7 +218,7 @@ function startGame() {
     onAnswer: renderAnswerFeedback,
     onScore: renderHud,
     onEnd: showResults,
-    onHint: () => {
+    onHint: window.KidsGames?.player?.hints === false ? null : () => {  // null = no hint timer
       const answer = activeSession._currentQuestion.answer;
       $('maths-choices').querySelectorAll('.maths-choice').forEach(btn => {
         if (btn._value === answer) btn.classList.add('is-hint');
