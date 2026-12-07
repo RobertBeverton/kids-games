@@ -18,7 +18,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const { chromium } = await import(process.env.PLAYWRIGHT_CORE || 'playwright-core');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const PAGE = process.env.PAGE || pathToFileURL(path.join(ROOT, 'docs', 'estimation.html')).href;
-const { STEPS, seededRng, planRound, buildRound, revealText } = await import(pathToFileURL(path.join(ROOT, 'games', 'estimation', 'js', 'engine.js')).href);
+const { STEPS, seededRng, planRound, buildRound, buildHowRound, revealText, regroupText } = await import(pathToFileURL(path.join(ROOT, 'games', 'estimation', 'js', 'engine.js')).href);
 const failures = [], errors = [];
 let checks = 0;
 const check = (cond, m) => { checks++; if (!cond) failures.push(m); };
@@ -144,6 +144,94 @@ for (const size of [[360, 640], [844, 390]]) {
       await shot(page, tag + '-results');
       await ctx.close();
     }
+  }
+}
+
+// ---- How many? ----
+const expectedHow = (rung, seed = 7) => { const r = seededRng(seed); return buildHowRound(planRound(rung, r), r); };
+const dots = (page) => page.locator('#es-flash circle').count();
+const FLASH = 700;
+async function openHow(opts = {}) {
+  const o = await open(opts);
+  await o.page.goto(PAGE + '?seed=7&flash=' + FLASH);
+  await o.page.locator('[data-activity="how"]').click();
+  return o;
+}
+async function playHow(page, questions, { wrongAt = [], againAt = [0], tag }) {
+  const waited = [];   // per question: how long the choices had been up when we answered, second look included
+  for (let i = 0; i < questions.length; i++) {
+    const q = questions[i], at = `${tag} how Q${i + 1}`;
+    await page.waitForFunction((n) => document.querySelector('#es-progress').getAttribute('aria-label') === 'Question ' + n + ' of 10', i + 1);
+    await page.waitForTimeout(200);
+    check((await dots(page)) === 0 && (await page.locator('#es-tiles .kg-tile').count()) === 0, at + ': dots or choices before Look was tapped');
+    await fits(page, tag + ' how look');
+    if (i === 0) await shot(page, tag + '-how-look');
+    await page.locator('#es-look').click();
+    await page.waitForSelector('#es-flash circle', { state: 'attached' });
+    check((await dots(page)) === q.n, `${at}: ${await dots(page)} dots, expected ${q.n}`);
+    check((await page.locator('#es-tiles .kg-tile').count()) === 0, at + ': choices show while the picture does');
+    if (i === 0) await shot(page, tag + '-how-flash');
+    await page.locator('#es-tiles .kg-tile').first().waitFor();
+    const choicesAt = Date.now();
+    check((await dots(page)) === 0, at + ': the dots are still there with the choices');
+    const tiles = (await page.locator('#es-tiles .kg-tile').allInnerTexts()).map(Number);
+    check(JSON.stringify(tiles) === JSON.stringify(q.options), `${at}: choices ${tiles}, expected ${q.options}`);
+    if (againAt.includes(i)) {
+      await page.locator('#es-again-look').click();
+      await page.waitForSelector('#es-flash circle', { state: 'attached' });
+      check(!(await page.locator('#es-tiles .kg-tile').first().isVisible()), at + ': choices should be put away during a second look');
+      await page.locator('#es-tiles .kg-tile').first().waitFor();
+      check(!(await page.locator('#es-again-look').isVisible()), at + ': only one second look per question');
+    }
+    const wrong = wrongAt.includes(i);
+    waited.push(Date.now() - choicesAt);
+    await page.locator('#es-tiles .kg-tile').nth(wrong ? (q.answerIndex + 1) % 4 : q.answerIndex).click();
+    if (wrong) {
+      check((await page.locator('#es-why').innerText()) === regroupText(q), at + ': reveal text is wrong');
+      check((await dots(page)) === q.n, at + ': the reveal should show the picture again');
+      await fits(page, tag + ' how reveal');
+      await shot(page, `${tag}-how-reveal-${q.layout}`);
+      await page.locator('#es-next').click();
+    }
+  }
+  await page.waitForSelector('#es-results:not([hidden])');
+  return waited;
+}
+{
+  const { ctx, page } = await openHow();
+  await fits(page, 'how start');
+  check(await page.locator('#es-example-how').isVisible() && !(await page.locator('#es-example-about').isVisible()), 'the example should follow the activity');
+  await page.locator('#es-play').click();
+  const waited = await playHow(page, expectedHow(1), { wrongAt: [4, 6], againAt: [0, 1, 2], tag: 'age5' });
+  const s = await stored(page);
+  check(s.activity === 'how' && s.how.best['1'] === 8 && s.how.rounds['1'] === 1 && Object.keys(s.rounds).length === 0, 'How many? saves its own ladder: ' + JSON.stringify(s.how));
+  check(s.log.length === 10 && s.log.every((t) => t.activity === 'how' && Number.isInteger(t.flash)) && s.log[0].replay === true && s.log[3].replay === false, 'How many? trial log');
+  check(s.log[3].flash === 1500, 'right answers after a second look should not shorten the flash: ' + s.log[3].flash);
+  check(s.log[0].ms < waited[0], `the second look should not count in the answer time: logged ${s.log[0].ms} of ${waited[0]}`);
+  check(s.flash.structured !== 1500, 'the flash time should have adapted');
+  check(/^Level 1 of 3 · Looked for \d\.\d s$/.test(await page.locator('#es-rung').innerText()), 'results line: ' + (await page.locator('#es-rung').innerText()));
+  // Stop in the middle of a flash: nothing more appears and nothing is saved
+  await page.locator('#es-again').click();
+  const before = JSON.stringify(await stored(page));
+  await page.locator('#es-look').click();
+  await page.locator('#es-stop').click();
+  await page.waitForTimeout(FLASH + 800);
+  check((await dots(page)) === 0 && (await page.locator('#es-settings').isVisible()), 'Stop during a flash should end it');
+  check(JSON.stringify(await stored(page)) === before, 'Stop during a flash changed the save');
+  await ctx.close();
+}
+for (const size of [[360, 640], [844, 390]]) {
+  for (const theme of ['colourful-light', 'colourful-dark']) {
+    const tag = `${size[0]}x${size[1]}-${theme === 'colourful-dark' ? 'dusk' : 'day'}-age9`;
+    const { ctx, page } = await openHow({ age: 9, size, theme });
+    await fits(page, tag + ' how start');
+    await shot(page, tag + '-how-start');
+    await page.locator('#es-play').click();
+    const qs = expectedHow(3);
+    const first = (layout) => qs.findIndex((q) => q.layout === layout);
+    await playHow(page, qs, { wrongAt: [first('frame'), first('bar'), first('groups'), qs.findIndex((q) => q.rung === 1)].filter((i) => i >= 0), tag });
+    await fits(page, tag + ' how results');
+    await ctx.close();
   }
 }
 

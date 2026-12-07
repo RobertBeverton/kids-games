@@ -652,11 +652,12 @@ fi
 
 # ==========================================================================
 # BUILD 7: Estimation (inline CSS + JS into single HTML), built like Money.
-# JS order matters: dependencies first, main.js last (engine.js, then main.js).
+# JS order matters: dependencies first, main.js last (engine.js, pictures.js, main.js).
 # ==========================================================================
 ES_GAME_DIR="games/estimation"
 ES_JS_FILES=(
   "js/engine.js"
+  "js/pictures.js"
   "js/main.js"
 )
 

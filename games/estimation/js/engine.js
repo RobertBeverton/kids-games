@@ -1,4 +1,4 @@
-// Pure rules for Estimation: no DOM, storage, timers or Math.random. Names must be unique across this file and main.js.
+// Pure rules for Estimation: no DOM, storage, timers or Math.random. Names must be unique across this file, pictures.js and main.js.
 
 export const ROUND_LENGTH = 10;
 export const TOP_RUNG = 3;               // rungs built so far
@@ -25,24 +25,44 @@ export function defaultsFor(player) {
 const perRung = (x, max) => Object.fromEntries(Object.entries(isMap(x) ? x : {})
   .filter(([k, v]) => /^[1-9]\d?$/.test(k) && Number.isInteger(v) && v >= 0 && v <= max));
 
-export function normaliseSave(raw, player) {
+function normaliseTrack(raw, player) {
   const r = isMap(raw) ? raw : {};
   return {
-    v: 1,
     rung: Number.isInteger(r.rung) ? clampRung(r.rung) : defaultsFor(player).rung,
     recent: Array.isArray(r.recent) ? r.recent.filter((x) => typeof x === 'boolean').slice(-WINDOW) : [],
     bad: Number.isInteger(r.bad) && r.bad > 0 ? Math.min(r.bad, DEMOTE_ROUNDS) : 0,
     rounds: perRung(r.rounds, 1e6),
     best: perRung(r.best, ROUND_LENGTH),
+  };
+}
+
+export function normaliseSave(raw, player) {
+  const r = isMap(raw) ? raw : {};
+  const flash = isMap(r.flash) ? r.flash : {};
+  return {
+    v: 1,
+    ...normaliseTrack(r, player),
+    how: normaliseTrack(r.how, player),
+    flash: { structured: clampFlash(flash.structured, 'structured'), scatter: clampFlash(flash.scatter, 'scatter') },
+    activity: r.activity === 'how' ? 'how' : 'about',
     last: /^\d{4}-\d\d-\d\d$/.test(r.last) && !Number.isNaN(Date.parse(r.last)) ? r.last : null,
     log: Array.isArray(r.log) ? r.log.filter(isMap).slice(-LOG_MAX) : [],
   };
 }
 
+// 'about' lives at the top of the save, 'how' under .how; both are moved by afterRound and setRung.
+export const trackOf = (save, activity) => (activity === 'how' ? save.how : save);
+export function putTrack(save, activity, track) {
+  if (activity !== 'how') return track;
+  const { last, ...how } = track;
+  return { ...save, how, last: last || save.last };
+}
+
 // A long break: start one rung lower. Stamps `last` so it happens once.
 export function applyGap(save, today) {
   if (!save.last || (Date.parse(today) - Date.parse(save.last)) / 864e5 < GAP_DAYS) return save;
-  return { ...save, rung: clampRung(save.rung - 1), recent: [], bad: 0, last: today };
+  const lower = (t) => ({ ...t, rung: clampRung(t.rung - 1), recent: [], bad: 0 });
+  return { ...lower(save), how: lower(save.how), last: today };
 }
 
 // ---- rounds and the ladder ----
@@ -148,6 +168,65 @@ export function revealText(q) {
   const rounded = [[q.a, ra], [q.b, rb]].filter(([n, r]) => n !== r).map(([n, r]) => `${n} is about ${r}.\n`).join('');
   return `${rounded}${ra} ${sign} ${rb} = ${best}, so about ${best}.`;
 }
+
+// ---- How many? ----
+
+export const TIMING = { structured: { start: 1500, floor: 600, ceiling: 3000 }, scatter: { start: 1000, floor: 500, ceiling: 1500 } };   // ms, guesses to tune with the children
+export const LOOK_DELAY_MS = 300;
+export const MASK_MS = 150;
+const HOW_RUNGS = {
+  1: { counts: [2, 6], layouts: ['dice', 'frame'] },
+  2: { counts: [2, 10], layouts: ['bar', 'dice', 'frame'] },
+  3: { counts: [5, 15], layouts: ['bar', 'frame', 'groups'] },
+};
+const pick = (list, rng) => list[Math.floor(rng() * list.length)];
+
+// Scattered dots come in 2 to 4 groups of 2 to 5, so there is something to see at a glance.
+function makeGroups(n, rng) {
+  const k = pick([2, 3, 4].filter((x) => 2 * x <= n && n <= 5 * x), rng);
+  const sizes = Array(k).fill(2);
+  for (let left = n - 2 * k; left > 0; left--) sizes[pick(span(0, k - 1).filter((i) => sizes[i] < 5), rng)] += 1;
+  const spots = shuffle([0, 1, 2, 3], rng).slice(0, k).sort();   // reading order, so the explanation matches the picture
+  return sizes.map((size, i) => ({ size, spot: spots[i], dx: Math.round(rng() * 6) - 3, dy: Math.round(rng() * 6) - 3 }));
+}
+
+// Four neighbouring counts, all inside the level, picked before the answer: otherwise some sets give it away
+// ("6 7 8 9" when the level stops at 6). Never the same count twice in a row.
+export function buildHowMany(rung, rng, previous) {
+  const { counts: [lowest, highest], layouts } = HOW_RUNGS[rung];
+  const first = pick(span(lowest, highest - 3), rng), options = span(first, first + 3);
+  const n = pick(options.filter((x) => x !== previous), rng);
+  const layout = pick(layouts.filter((l) => l !== 'dice' || n <= 6), rng);
+  const q = { rung, n, text: String(n), layout, options, answerIndex: n - first };
+  return layout === 'groups' ? { ...q, groups: makeGroups(n, rng) } : q;
+}
+
+export function buildHowRound(plan, rng) {
+  const out = [];
+  for (const rung of plan) out.push(buildHowMany(rung, rng, out.length ? out[out.length - 1].n : 0));
+  return out;
+}
+
+export function regroupText(q) {
+  const { n, layout } = q;
+  if (layout === 'groups') return `${n} = ${q.groups.map((g) => g.size).join(' + ')}`;
+  if (n <= 5) return `There were ${n}.`;
+  if (layout === 'dice') return `${n} = 3 + 3`;
+  const first = n > 10 ? 10 : 5;
+  return `${n} = ${first} + ${n - first}`;
+}
+
+export const familyOf = (q) => (q.layout === 'groups' ? 'scatter' : 'structured');
+function clampFlash(ms, family) {
+  const t = TIMING[family];
+  return Number.isFinite(ms) ? Math.round(Math.min(t.ceiling, Math.max(t.floor, ms))) : t.start;
+}
+// streak: right answers in a row, counting this one
+export function nextFlash(ms, family, correct, streak) {
+  if (!correct) return clampFlash(ms * 1.2, family);
+  return streak >= 3 ? clampFlash(ms * 0.85, family) : ms;
+}
+export const afterPromotion = (ms, family) => Math.max(ms, Math.round((ms + TIMING[family].start) / 2));
 
 // mulberry32: the page uses it only for ?seed= (the browser test); tests use it to replay a failure.
 export function seededRng(seed) {
