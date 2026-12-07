@@ -489,7 +489,7 @@ function onCardClick(card) {
 // already turned over earlier, that twin gets a dashed ring. It only points at something they have seen,
 // so remembering is still the game. It is never given for a card whose twin has not been seen.
 function offerHint(card) {
-  if (missStreak < HINT_AFTER_MISSES) return;
+  if (missStreak < HINT_AFTER_MISSES || (window.KidsGames?.player?.hints === false)) return;
   const twin = [...document.querySelectorAll('.mm-card')].find(c =>
     c !== card && c.dataset.pic === card.dataset.pic && !c.classList.contains('mm-card--matched') && seen.has(c));
   if (!twin) return;

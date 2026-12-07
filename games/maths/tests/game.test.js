@@ -24,6 +24,22 @@ const wrong = (s) => s._currentQuestion.answer + 1000;
 const right = (s) => s._currentQuestion.answer;
 const tick = (ms) => mock.timers.tick(ms);
 
+describe('hints can be turned off', () => {
+  it('a session with no onHint never offers one, however long the child waits', () => {
+    const range = { ...PRESETS.easy, _difficulty: 'easy' };
+    const s = new GameSession({ op: '+', mode: 'round', style: 'answer', range, onQuestion() {}, onAnswer() {}, onScore() {}, onEnd() {}, onHint: null });
+    s.start();
+    tick(60_000);
+    assert.equal(s._hintTimer, null);
+  });
+  it('with onHint it fires after 15s on easy', () => {
+    const { s, log } = make({ difficulty: 'easy' });
+    s.start();
+    tick(15_000);
+    assert.equal(log.hints, 1);
+  });
+});
+
 describe('questions served by a session', () => {
   it('every question comes with four choices containing the answer exactly once', () => {
     const { s, log } = make({ mode: 'endless' });
