@@ -47,13 +47,16 @@ function showQuestion() {
   say($('es-figure').textContent + '. ' + prompt);
 }
 
-// For one-number questions: where the number sits between the benchmarks.
-function drawLine(q) {
-  const step = STEPS[q.rung], lo = Math.max(0, q.options[0] - step), hi = q.options[2] + step;
-  const at = (n) => 'left:' + (100 * (n - lo)) / (hi - lo) + '%';
+// For one-number questions: a close-up of the two benchmarks either side, with the jump to each.
+function drawLine(el, a, step) {
+  const low = a - (a % step), high = low + step;
+  const at = (n) => (100 * (n - low)) / step + '%';
   let html = '';
-  for (let n = lo; n <= hi; n += step) html += '<span style="' + at(n) + '"><b>' + n + '</b></span>';
-  $('es-line').innerHTML = html + '<i style="' + at(q.a) + '"></i>';
+  for (let n = low; n <= high; n++) html += '<span style="left:' + at(n) + '">' + (n === low || n === high ? '<b>' + n + '</b>' : '') + '</span>';
+  for (const [from, to] of [[low, a], [a, high]]) {
+    html += '<em class="' + (to - from < step / 2 ? 'es-near' : '') + '" style="left:' + at(from) + ';width:' + (100 * (to - from)) / step + '%"><b>' + (to - from) + '</b></em>';
+  }
+  el.innerHTML = html + '<i style="left:' + at(a) + '"><b>' + a + '</b></i>';
 }
 
 function answer(tile) {
@@ -76,7 +79,7 @@ function answer(tile) {
   tile.classList.add('is-wrong');
   sfx('wrong');
   $('es-why').textContent = revealText(q);
-  if (q.rung !== 3) drawLine(q);
+  if (q.rung !== 3) drawLine($('es-line'), q.a, STEPS[q.rung]);
   $('es-reveal').hidden = false;
   $('es-next').hidden = false;
   $('es-next').focus({ preventScroll: true });
@@ -137,6 +140,7 @@ $('es-tiles').addEventListener('click', (e) => { const t = e.target.closest('.kg
 $('es-easier').addEventListener('click', () => changeRung(-1));
 $('es-tougher').addEventListener('click', () => changeRung(1));
 
+drawLine($('es-example'), 12, 5);
 loadSaved();
 if (window.KidsGames) {
   // A round belongs to the player who started it: drop it so nothing is saved under the new name.

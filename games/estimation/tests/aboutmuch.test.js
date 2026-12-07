@@ -61,7 +61,8 @@ it('builds a round from its plan', () => {
 });
 
 it('explains the strategy, not just the answer', () => {
-  assert.equal(revealText({ rung: 1, a: 8, exact: 8, options: [5, 10, 15], answerIndex: 1 }), '8 is nearest to 10.');
+  assert.equal(revealText({ rung: 1, a: 8, exact: 8, options: [5, 10, 15], answerIndex: 1 }), '3 from 5. 2 from 10.\n10 is nearest.');
+  assert.equal(revealText({ rung: 2, a: 27, exact: 27, options: [20, 30, 40], answerIndex: 1 }), '7 from 20. 3 from 30.\n30 is nearest.');
   assert.equal(revealText({ rung: 3, a: 9, b: 7, op: '+', exact: 16, options: [10, 15, 20], answerIndex: 1 }), '9 is about 10.\n7 is about 5.\n10 + 5 = 15, so about 15.');
   assert.equal(revealText({ rung: 3, a: 20, b: 6, op: '-', exact: 14, options: [15, 20, 25], answerIndex: 0 }), '6 is about 5.\n20 − 5 = 15, so about 15.');
 });

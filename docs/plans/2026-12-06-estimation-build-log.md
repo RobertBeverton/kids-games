@@ -49,3 +49,10 @@
 - Open, watch in play: in about half of the sums, a child who rounds to the nearest ten would pick a different choice (the game teaches rounding to five).
 - Not checked: a real screen reader.
 - Verified: 303 unit tests, Estimation play-test (805 checks), screenshots at 360x640 and 844x390.
+
+## 2026-12-07: first feedback from Rob
+
+- Rob tested the game and logic: working as expected.
+- Start page looked empty: now centred, with the game mark and an example number line.
+- A wrong answer on a number question now shows why: a close-up line between the two nearest choices with the jump to each ("2 from 25. 3 from 30."). Sums keep their rounding explanation.
+- Sideways phone: Next moved to the top row. Verified with the play-test (820 checks).

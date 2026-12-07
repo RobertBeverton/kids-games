@@ -138,7 +138,10 @@ export function buildRound(plan, rng) {
 // The reveal teaches the strategy: round first, then work it out.
 export function revealText(q) {
   const best = q.options[q.answerIndex];
-  if (q.rung !== 3) return `${q.a} is nearest to ${best}.`;
+  if (q.rung !== 3) {
+    const low = q.a - (q.a % STEPS[q.rung]), high = low + STEPS[q.rung];
+    return `${q.a - low} from ${low}. ${high - q.a} from ${high}.\n${best} is nearest.`;
+  }
   const sign = q.op === '-' ? '−' : '+';
   if (q.exact === best) return `${q.a} ${sign} ${q.b} = ${best}.`;
   const [ra, rb] = [nearestTo(q.a, 5), nearestTo(q.b, 5)];

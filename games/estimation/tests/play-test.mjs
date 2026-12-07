@@ -18,7 +18,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const { chromium } = await import(process.env.PLAYWRIGHT_CORE || 'playwright-core');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const PAGE = process.env.PAGE || pathToFileURL(path.join(ROOT, 'docs', 'estimation.html')).href;
-const { seededRng, planRound, buildRound, revealText } = await import(pathToFileURL(path.join(ROOT, 'games', 'estimation', 'js', 'engine.js')).href);
+const { STEPS, seededRng, planRound, buildRound, revealText } = await import(pathToFileURL(path.join(ROOT, 'games', 'estimation', 'js', 'engine.js')).href);
 const failures = [], errors = [];
 let checks = 0;
 const check = (cond, m) => { checks++; if (!cond) failures.push(m); };
@@ -72,6 +72,9 @@ async function play(page, questions, { wrongAt = [], tag = '' } = {}) {
     if (wrong) {
       check((await page.locator('#es-why').innerText()) === revealText(q), `${tag} Q${i + 1}: reveal text is wrong`);
       check((await page.locator('#es-line i').count()) === (q.rung === 3 ? 0 : 1), `${tag} Q${i + 1}: line marker`);
+      const jumps = await page.locator('#es-line em').allInnerTexts();
+      const gap = q.a % STEPS[q.rung];
+      check(jumps.join() === (q.rung === 3 ? '' : [gap, STEPS[q.rung] - gap].join()), `${tag} Q${i + 1}: jumps on the line are ${jumps}`);
       await fits(page, `${tag} reveal rung ${q.rung}`);
       await shot(page, `${tag}-reveal-rung${q.rung}`);
       await page.locator('#es-next').click();
@@ -87,6 +90,7 @@ async function play(page, questions, { wrongAt = [], tag = '' } = {}) {
   check((await page.locator('#kg-shell').count()) === 1, 'shell bar missing');
   check((await page.evaluate(() => getComputedStyle(document.body).getPropertyValue('--paint').trim().toUpperCase())) === '#00758A', 'paint is not teal');
   await fits(page, 'start');
+  check((await page.locator('#es-example em').allInnerTexts()).join() === '2,3', 'the start screen should show an example line');
   await page.locator('#es-play').click();
   await play(page, expected(1), { wrongAt: [1, 4], tag: 'age5' });
   check((await page.locator('#es-score').innerText()) === '8 right. Your best: 8.', 'score line: ' + (await page.locator('#es-score').innerText()));
