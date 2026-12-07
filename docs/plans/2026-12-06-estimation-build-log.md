@@ -35,3 +35,8 @@
 - Ruling: the results screen says "Level 1 of 3", not "rung". Right answers move on after 0.9 s.
 - Found by the browser test: phone landscape scrolled (fixed with a two-column grid). Found by eye in screenshots: an empty line under the sum reveal, awkward wrapping, "Play again" on two lines (all fixed).
 - Verified: Estimation unit tests (30) and the built-page play-test (802 checks).
+
+## 2026-12-07: Task 8 (hub, paint, docs)
+
+- Hub tile and a code-drawn mark (two wavy lines in a circle). Maths, Money and Sentence Blocks play-tests now expect seven tiles.
+- Verified: all six games with browser tests pass on the rebuilt pages (Type Trainer has none).

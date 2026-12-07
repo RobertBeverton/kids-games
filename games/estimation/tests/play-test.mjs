@@ -9,7 +9,8 @@
 //     nothing marked before the tap, the reveal after a wrong tap, Next, results, the saved data and one hub square.
 //  3. Easier / Harder, Stop saves nothing, a long break drops a rung, junk in storage still plays.
 //  4. No scrolling at 360x640 and 844x390, Day and Dusk, a five- and a nine-year-old (start, question, reveal, results).
-//  5. A clean console.
+//  5. The hub tile links to the game and shows the painted square.
+//  6. A clean console.
 import path from 'node:path';
 import { mkdirSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -140,6 +141,20 @@ for (const size of [[360, 640], [844, 390]]) {
       await ctx.close();
     }
   }
+}
+
+// ---- 5: the hub ----
+{
+  const { ctx, page } = await open();
+  await page.evaluate(() => window.KidsGames.recordSession('estimation'));
+  await page.goto(process.env.HUB || pathToFileURL(path.join(ROOT, 'docs', 'index.html')).href);
+  const tile = page.locator('.mark[data-game="estimation"]');
+  check((await tile.getAttribute('href')) === 'estimation.html', 'hub: no Estimation tile linking to the game');
+  check((await tile.locator('.kg-squares i.on').count()) === 1, 'hub: the finished round is not painted');
+  await fits(page, 'hub');
+  await page.waitForTimeout(900);   // let the mark finish painting on before any screenshot
+  await shot(page, 'hub');
+  await ctx.close();
 }
 
 await browser.close();

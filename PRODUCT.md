@@ -12,7 +12,7 @@ Young children aged roughly 4-8 (the author's twins aged 5 and nieces aged 8), p
 
 ## Product Purpose
 
-A hub of small, free educational games: typing (Type Trainer), word opposites, maths (work out the answer, or find the missing number), memory match, sentence building and money (what things cost: guess, sort and spend). Built so the author's family has good, safe games to play. Success is kids choosing to play and learning along the way, with no friction for the parent.
+A hub of small, free educational games: typing (Type Trainer), word opposites, maths (work out the answer, or find the missing number), memory match, sentence building, money (what things cost: guess, sort and spend) and estimation (which number is about right, without working it out). Built so the author's family has good, safe games to play. Success is kids choosing to play and learning along the way, with no friction for the parent.
 
 ## Positioning
 
@@ -28,7 +28,7 @@ Hosted on GitHub Pages (`docs/`), built from `games/<name>/index.html` and `hub.
 - Touch and keyboard input must both work.
 - Pre-readers must be able to use the hub and games with minimal reading.
 - Web Audio API for synthesised sound effects; Canvas 2D in Type Trainer.
-- Live games: Type Trainer, Opposites, Maths (two styles: work it out, find the missing number), Memory Match, Sentence Blocks (build sentences from colour-coded blocks: for a picture, for fun, or as a short story; three Help levels from pictures to words only; ages 4 to 8), Money (five activities about what things cost: which costs more, put in order, can you buy it, how many £1 coins, what's the price; ages 5 and up; prices are typical UK estimates with an as-of date).
+- Live games: Type Trainer, Opposites, Maths (two styles: work it out, find the missing number), Memory Match, Sentence Blocks (build sentences from colour-coded blocks: for a picture, for fun, or as a short story; three Help levels from pictures to words only; ages 4 to 8), Money (five activities about what things cost: which costs more, put in order, can you buy it, how many £1 coins, what's the price; ages 5 and up; prices are typical UK estimates with an as-of date), Estimation (pick which of three numbers is about right: nearest five, nearest ten, then rough sums; the game moves each child up and down by itself; ages 5 and up).
 - Not confirmed as hard constraints: offline play and local-only storage (both are current behaviour, but the user did not mark them binding).
 
 ## Brand Commitments
