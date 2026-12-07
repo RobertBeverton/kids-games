@@ -17,7 +17,7 @@
 //     saves survive a reload and belong to the player, corrupt storage still lets the game start.
 //  6. No visible text or label anywhere contains afford/cheap/expensive/rich/poor/posh/dear.
 //  7. A clean console.
-//  8. The hub (docs/index.html; HUB=<url> to test another): six tiles, the Money tile links to money.html and shows its painted square, no sideways
+//  8. The hub (docs/index.html; HUB=<url> to test another): seven tiles, the Money tile links to money.html and shows its painted square, no sideways
 //     scroll and every tile fully on screen without scrolling at 360x640, 390x844, 768x1024, 1280x720 and 844x390, Day and Dusk, a five- and a nine-year-old,
 //     tile text readable on its paint (4.5:1). SHOTS=<folder> saves a screenshot of each.
 import path from 'node:path';
@@ -557,7 +557,7 @@ check(realErrors.length === 0, 'console/page errors: ' + realErrors.slice(0, 3).
           tiles: [...document.querySelectorAll('.mark')].map((e) => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); const nm = getComputedStyle(e.querySelector('.mark__name')); return { id: e.dataset.game, href: e.getAttribute('href'), x: r.left, y: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height, fg: nm.color, bg: cs.backgroundColor, nameFits: e.querySelector('.mark__name').scrollWidth <= e.querySelector('.mark__name').clientWidth + 1 }; }),
           sw: document.documentElement.scrollWidth, vw: innerWidth, sh: document.documentElement.scrollHeight, vh: innerHeight,
         }));
-        check(m.tiles.length === 6, tag + ': expected six hub tiles, found ' + m.tiles.length);
+        check(m.tiles.length === 7, tag + ': expected seven hub tiles, found ' + m.tiles.length);
         check(m.sw <= m.vw + 1, tag + ': the hub scrolls sideways');
         check(m.sh <= m.vh + 1, tag + ': the hub scrolls up and down (' + m.sh + ' > ' + m.vh + ')');
         for (const t of m.tiles) {

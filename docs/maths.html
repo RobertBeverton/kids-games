@@ -108,6 +108,7 @@
   --paint-green:  #0E7C4A;  --on-green:  #FFFFFF;
   --paint-purple: #6A3FB5;  --on-purple: #FFFFFF;
   --paint-pink:   #B3267A;  --on-pink:   #FFFFFF;
+  --paint-teal:   #00758A;  --on-teal:   #FFFFFF;
 
   --right: #0E7C4A;         /* answered right: green + a tick shape */
   --wrong: #C8242F;         /* answered wrong: red + a cross shape */
@@ -134,6 +135,7 @@
   --paint-green:  #3FD28A;  --on-green:  #10141B;
   --paint-purple: #B79CFF;  --on-purple: #10141B;
   --paint-pink:   #FF8AC8;  --on-pink:   #10141B;
+  --paint-teal:   #35D0DC;  --on-teal:   #10141B;
 
   --right: #3FD28A;
   --wrong: #FF6B70;
@@ -151,6 +153,7 @@
 [data-paint="green"]  { --paint: var(--paint-green);  --on-paint: var(--on-green); }
 [data-paint="purple"] { --paint: var(--paint-purple); --on-paint: var(--on-purple); }
 [data-paint="pink"]   { --paint: var(--paint-pink);   --on-paint: var(--on-pink); }
+[data-paint="teal"]   { --paint: var(--paint-teal);   --on-paint: var(--on-teal); }
 body { --paint: var(--paint-blue); --on-paint: var(--on-blue); }
 
 /* === Legacy aliases ===
@@ -705,6 +708,7 @@ button { font: inherit; color: inherit; }
     <symbol id="m-memory" viewBox="0 0 96 96"><rect x="10" y="10" width="32" height="32" rx="8"/><rect x="54" y="10" width="32" height="32" rx="8"/><rect x="10" y="54" width="32" height="32" rx="8"/><rect x="54" y="54" width="32" height="32" rx="8"/><circle cx="26" cy="26" r="8" style="fill:currentColor"/><circle cx="70" cy="70" r="8" style="fill:currentColor"/></symbol>
     <symbol id="m-sentence" viewBox="0 0 96 96"><rect x="8" y="12" width="30" height="30" rx="8"/><rect x="46" y="12" width="42" height="30" rx="8"/><rect x="8" y="54" width="42" height="30" rx="8"/><rect x="58" y="54" width="30" height="30" rx="8"/><path d="M54 27h26M16 69h26"/></symbol>
     <symbol id="m-money" viewBox="0 0 96 96"><circle cx="48" cy="48" r="38"/><circle cx="48" cy="48" r="30"/><path d="M58 36Q58 24 48 24Q38 24 38 36V52Q38 60 31 66H63M31 47H54"/></symbol>
+    <symbol id="m-estimation" viewBox="0 0 96 96"><circle cx="48" cy="48" r="38"/><path d="M28 41Q38 31 48 41T68 41M28 57Q38 47 48 57T68 57"/></symbol>
     <symbol id="m-type" viewBox="0 0 96 96"><rect x="12" y="12" width="72" height="72" rx="14"/><path d="M33 68 48 28l15 40M38 56h20"/></symbol>
 
     <!-- Player shapes: filled, colour set by --av on the use element. -->
@@ -840,6 +844,7 @@ button { font: inherit; color: inherit; }
         <li><span>Memory Match</span><span>Ages 4–10</span></li>
         <li><span>Sentence Blocks</span><span>Ages 4–8</span></li>
         <li><span>Money</span><span>Ages 5+</span></li>
+        <li><span>Estimation</span><span>Ages 5+</span></li>
         <li><span>Type Trainer</span><span>Ages 4–12+, needs a keyboard</span></li>
       </ul>
     </section>
@@ -851,7 +856,7 @@ button { font: inherit; color: inherit; }
         Feedback or bug? Raise it on GitHub
         <svg class="ic ic--sm"><use href="#i-link"/></svg>
       </a>
-      <p>Version 03197f2 18 Nov 16:45</p>
+      <p>Version 5bc9c76 07 Dec 10:49</p>
     </section>
   </div>
 </div>

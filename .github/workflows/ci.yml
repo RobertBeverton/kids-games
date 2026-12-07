@@ -71,7 +71,7 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
-          games="opposites maths memory-match sentence-blocks money"
+          games="opposites maths memory-match sentence-blocks money estimation"
           to_json() { printf '%s\n' "$@" | grep -v '^$' | awk 'BEGIN{printf "["} {printf "%s\"%s\"", (NR>1?",":""), $0} END{printf "]"}'; }
           if [ "$EVENT" != "pull_request" ]; then
             echo "not a pull request: testing every game"

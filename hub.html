@@ -25,7 +25,7 @@
 
   /* One lead plus --others smaller marks. Add a game: bump --others, nothing else in the grid changes. */
   .plan {
-    --others: 5;
+    --others: 6;
     flex: 1; min-height: 0;
     display: grid; gap: var(--gap-tile);
     grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
@@ -212,6 +212,16 @@
       <span class="mark__text">
         <h2 class="mark__name">Money</h2>
         <p class="mark__desc">How much does it cost? Guess, sort and spend!</p>
+        <span class="kg-squares" role="img"></span>
+        <span class="mark__go"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>Play</span>
+      </span>
+    </a>
+
+    <a href="estimation.html" class="mark" data-game="estimation" data-paint="teal">
+      <span class="mk-wrap"><svg class="mk" viewBox="0 0 96 96" aria-hidden="true"><use href="#m-estimation"/></svg></span>
+      <span class="mark__text">
+        <h2 class="mark__name">Estimation</h2>
+        <p class="mark__desc">Which one is about right? No need to work it out!</p>
         <span class="kg-squares" role="img"></span>
         <span class="mark__go"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>Play</span>
       </span>
