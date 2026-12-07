@@ -542,8 +542,8 @@ button { font: inherit; color: inherit; }
 #es-settings { flex-direction: column; align-items: center; justify-content: space-between; padding: 0; }
 #es-settings > .kg-wrap { flex: 1; justify-content: center; }
 .es-centre { display: flex; flex-direction: column; align-items: center; gap: var(--s4); text-align: center; }
-#es-settings .es-centre { padding: var(--s5) var(--s4); }
-.es-intro { margin: 0; font-size: var(--t-lead); }
+#es-settings .es-centre { padding: var(--s3) var(--s4); gap: var(--s3); }
+#es-settings .es-acts .kg-seg__opt { min-height: 56px; }
 
 .es-screen--game { height: calc(100dvh - var(--bar-h) - 1px); min-height: 0; padding: var(--s2) var(--s4) calc(var(--s2) + var(--safe-b)); align-items: stretch; }
 .es-play { display: flex; flex-direction: column; height: 100%; min-height: 0; gap: var(--s2); }
@@ -573,15 +573,13 @@ button { font: inherit; color: inherit; }
 
 #es-results .es-centre { gap: var(--s3); }
 .es-score, .es-harder { margin: 0; font-size: var(--t-lead); }
-.es-ladder { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s2); margin-top: var(--s4); font-size: var(--t-small); color: var(--ink-2); }
-.es-ladder p { flex-basis: 100%; margin: 0; }
 
 /* How many?: the dot picture takes the space the number has in the other activity */
 .es-acts { width: 100%; max-width: 480px; }
 .es-acts .kg-seg__opt { padding-inline: var(--s1); font-size: var(--t-body); line-height: 1.15; }
-.es-dots { display: block; width: 100%; height: 100%; }
+.es-dots, .es-mask { display: block; width: 100%; height: 100%; }
 .es-dots rect { fill: var(--ground-2); stroke: var(--line); stroke-width: 1.2; }
-.es-dots circle { fill: var(--paint); stroke: var(--ink); stroke-width: 1.2; }
+.es-dots circle, .es-mask circle { fill: var(--paint); stroke: var(--ink); stroke-width: 1.2; }
 .es-stage[hidden] { display: none; }
 .es-stage { position: relative; flex: 1 1 0; min-height: 0; display: flex; justify-content: center; align-items: center; }
 .es-flash { position: absolute; inset: var(--s2) 0; max-width: 420px; max-height: 320px; margin: auto; }
@@ -592,6 +590,7 @@ button { font: inherit; color: inherit; }
 .es-play--how .es-reveal { min-height: 40px; }
 .es-play--how .es-why { font-size: var(--t-lead); margin: 0; }
 .es-example-dots { height: 80px; }
+#es-settings .es-levels .kg-seg__opt { flex: 1 1 0; min-width: 0; min-height: 48px; }
 
 /* A phone on its side: number beside its question, reveal beside Next */
 @media (max-height: 520px) {
@@ -608,7 +607,7 @@ button { font: inherit; color: inherit; }
   #es-settings .kg-title .mk { width: 40px; height: 40px; }
   #es-settings .kg-dock .kg-btn { min-height: 52px; }
   .es-example .es-why { margin-top: 0; }
-  #es-settings .es-centre { padding-block: var(--s2); gap: var(--s2); }
+  #es-settings .es-centre { padding-block: var(--s1); gap: var(--s1); }
   .es-nextdock { grid-area: next; min-height: 52px; justify-content: flex-end; }
   .es-nextdock .kg-btn { min-height: 48px; }
   .es-play.es-play--how { grid-template-rows: auto 1fr 1fr auto; grid-template-areas: "hud next" "stage prompt" "stage reveal" "tiles tiles"; }
@@ -619,12 +618,10 @@ button { font: inherit; color: inherit; }
   .es-play--how .es-reveal { min-height: 32px; align-self: start; }
   .es-example-dots { height: 52px; }
   #es-settings .kg-title { font-size: var(--t-title); }
-  #es-settings .es-intro, #es-settings .es-example .es-why { display: none; }
+  #es-settings .es-example .es-why { display: none; }
   #es-settings .es-acts .kg-seg__opt { min-height: 44px; }
   #es-results { padding-block: var(--s2); }
   #es-results .es-centre { gap: var(--s2); }
-  .es-ladder { margin-top: 0; align-items: center; }
-  .es-ladder p { flex-basis: auto; }
 }
   </style>
 </head>
@@ -828,7 +825,7 @@ button { font: inherit; color: inherit; }
         Feedback or bug? Raise it on GitHub
         <svg class="ic ic--sm"><use href="#i-link"/></svg>
       </a>
-      <p>Version 3f685cf 07 Dec 16:09</p>
+      <p>Version 3e45d48 07 Dec 22:22</p>
     </section>
   </div>
 </div>
@@ -861,7 +858,6 @@ button { font: inherit; color: inherit; }
         <button type="button" class="kg-seg__opt" data-activity="about" aria-pressed="true">About how much?</button>
         <button type="button" class="kg-seg__opt" data-activity="how" aria-pressed="false">How many?</button>
       </div>
-      <p class="es-intro" id="es-intro">Pick the one that is about right.</p>
       <div class="es-example" id="es-example-about" role="img" aria-label="12 is 2 from 10 and 3 from 15, so 10 is nearest.">
         <div class="es-line" id="es-example" aria-hidden="true"></div>
         <p class="es-why" aria-hidden="true">10 is nearest.</p>
@@ -869,6 +865,11 @@ button { font: inherit; color: inherit; }
       <div class="es-example" id="es-example-how" role="img" aria-label="A ten frame with 7 dots: 5 and 2." hidden>
         <div class="es-example-dots" id="es-example-dots" aria-hidden="true"></div>
         <p class="es-why" aria-hidden="true">7 = 5 + 2</p>
+      </div>
+      <div class="kg-seg es-acts es-levels" id="es-levels" role="group" aria-label="How tricky">
+        <button type="button" class="kg-seg__opt" data-level="1" aria-pressed="false" aria-label="Level 1"><span class="kg-squares" aria-hidden="true"><i class="on"></i><i></i><i></i></span></button>
+        <button type="button" class="kg-seg__opt" data-level="2" aria-pressed="false" aria-label="Level 2"><span class="kg-squares" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i></span></button>
+        <button type="button" class="kg-seg__opt" data-level="3" aria-pressed="false" aria-label="Level 3"><span class="kg-squares" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i></span></button>
       </div>
     </div>
     <div class="kg-dock">
@@ -911,11 +912,6 @@ button { font: inherit; color: inherit; }
       <div class="kg-actions">
         <button type="button" class="kg-btn" id="es-again"><svg class="ic" aria-hidden="true"><use href="#i-replay"/></svg><span>Play again</span></button>
         <button type="button" class="kg-btn kg-btn--ghost" id="es-done"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg><span>Done</span></button>
-      </div>
-      <div class="es-ladder">
-        <p id="es-rung"></p>
-        <button type="button" class="kg-btn kg-btn--ghost" id="es-easier">Easier</button>
-        <button type="button" class="kg-btn kg-btn--ghost" id="es-tougher">Harder</button>
       </div>
     </div>
   </div>
@@ -1779,17 +1775,17 @@ function normaliseTrack(raw, player) {
     bad: Number.isInteger(r.bad) && r.bad > 0 ? Math.min(r.bad, DEMOTE_ROUNDS) : 0,
     rounds: perRung(r.rounds, 1e6),
     best: perRung(r.best, ROUND_LENGTH),
+    points: perRung(r.points, 3 * ROUND_LENGTH),   // How many? only
   };
 }
 
 function normaliseSave(raw, player) {
   const r = isMap(raw) ? raw : {};
-  const flash = isMap(r.flash) ? r.flash : {};
   return {
     v: 1,
     ...normaliseTrack(r, player),
     how: normaliseTrack(r.how, player),
-    flash: { structured: clampFlash(flash.structured, 'structured'), scatter: clampFlash(flash.scatter, 'scatter') },
+    flash: clampFlash(isMap(r.flash) ? r.flash.structured : r.flash),   // older saves kept two times
     activity: r.activity === 'how' ? 'how' : 'about',
     last: /^\d{4}-\d\d-\d\d$/.test(r.last) && !Number.isNaN(Date.parse(r.last)) ? r.last : null,
     log: Array.isArray(r.log) ? r.log.filter(isMap).slice(-LOG_MAX) : [],
@@ -1825,7 +1821,7 @@ function planRound(rung, rng) {
   return shuffle([...Array(ROUND_LENGTH - below.length).fill(rung), ...below], rng);
 }
 
-// results: [{ rung, ok }] for the round just finished. Returns { save, moved: 1 | 0 | -1 }.
+// results: [{ rung, ok, points? }] for the round just finished. Returns { save, moved: 1 | 0 | -1 }.
 function afterRound(save, results, today) {
   const rung = save.rung;
   const mine = results.filter((x) => x.rung === rung).map((x) => !!x.ok);
@@ -1839,6 +1835,10 @@ function afterRound(save, results, today) {
     best: { ...save.best, [rung]: Math.max(save.best[rung] || 0, score) },
     last: today,
   };
+  if (results.some((x) => x.points !== undefined)) {
+    const points = results.reduce((sum, x) => sum + x.points, 0);
+    next.points = { ...save.points, [rung]: Math.max(save.points[rung] || 0, points) };
+  }
   const up = rung < TOP_RUNG && next.rounds[rung] >= PROMOTE_MIN_ROUNDS && next.recent.length >= WINDOW
     && next.recent.filter(Boolean).length >= PROMOTE_RATE * WINDOW;
   const down = !up && rung > 1 && next.bad >= DEMOTE_ROUNDS;
@@ -1848,6 +1848,14 @@ function afterRound(save, results, today) {
 
 function setRung(save, delta) {
   return { ...save, rung: clampRung(save.rung + delta), recent: [], bad: 0 };
+}
+
+// The level buttons on the start page. Going up in How many? eases a short flash, as moving up by play does.
+function pickLevel(save, activity, level, today) {
+  const track = trackOf(save, activity), delta = level - track.rung;
+  if (!delta) return save;
+  const next = { ...putTrack(save, activity, setRung(track, delta)), last: today };
+  return activity === 'how' && delta > 0 ? { ...next, flash: afterPromotion(next.flash) } : next;
 }
 
 function pushTrial(save, entry) {
@@ -1917,62 +1925,67 @@ function revealText(q) {
 
 // ---- How many? ----
 
-const TIMING = { structured: { start: 1500, floor: 600, ceiling: 3000 }, scatter: { start: 1000, floor: 500, ceiling: 1500 } };   // ms, guesses to tune with the children
+const TIMING = { start: 1500, floor: 600, ceiling: 3000 };   // ms the dots show; guesses to tune with the children
 const LOOK_DELAY_MS = 300;
-const MASK_MS = 150;
+const MASK_MS = 250;                   // a jumble of dots, so there is no after-image left to count
+const FAST_MS = 3000, STEADY_MS = 5000;       // answer times worth 3 and 2 points
+// The number of dice is fixed per level, so the layout never narrows down the answer.
 const HOW_RUNGS = {
-  1: { counts: [2, 6], layouts: ['dice', 'frame'] },
-  2: { counts: [2, 10], layouts: ['bar', 'dice', 'frame'] },
-  3: { counts: [5, 15], layouts: ['bar', 'frame', 'groups'] },
+  1: { counts: [2, 6], dice: 1, layouts: ['dice', 'frame'] },
+  2: { counts: [3, 10], dice: 2, layouts: ['dice', 'dice', 'frame'] },
+  3: { counts: [7, 15], dice: 3, layouts: ['dice', 'dice', 'frame'] },
 };
 const pick = (list, rng) => list[Math.floor(rng() * list.length)];
 
-// Scattered dots come in 2 to 4 groups of 2 to 5, so there is something to see at a glance.
-function makeGroups(n, rng) {
-  const k = pick([2, 3, 4].filter((x) => 2 * x <= n && n <= 5 * x), rng);
-  const sizes = Array(k).fill(2);
-  for (let left = n - 2 * k; left > 0; left--) sizes[pick(span(0, k - 1).filter((i) => sizes[i] < 5), rng)] += 1;
-  const spots = shuffle([0, 1, 2, 3], rng).slice(0, k).sort();   // reading order, so the explanation matches the picture
-  return sizes.map((size, i) => ({ size, spot: spots[i], dx: Math.round(rng() * 6) - 3, dy: Math.round(rng() * 6) - 3 }));
+// k die faces adding up to n.
+function splitDice(n, k, rng) {
+  const out = [];
+  for (let left = n, rest = k - 1; rest >= 0; rest--) {
+    const face = pick(span(Math.max(1, left - 6 * rest), Math.min(6, left - rest)), rng);
+    out.push(face);
+    left -= face;
+  }
+  return shuffle(out, rng);
 }
 
 // Four neighbouring counts, all inside the level, picked before the answer: otherwise some sets give it away
-// ("6 7 8 9" when the level stops at 6). Never the same count twice in a row.
-function buildHowMany(rung, rng, previous) {
-  const { counts: [lowest, highest], layouts } = HOW_RUNGS[rung];
+// ("6 7 8 9" when the level stops at 6). A count may repeat: ruling the last one out would be a clue.
+function buildHowMany(rung, rng) {
+  const { counts: [lowest, highest], dice, layouts } = HOW_RUNGS[rung];
   const first = pick(span(lowest, highest - 3), rng), options = span(first, first + 3);
-  const n = pick(options.filter((x) => x !== previous), rng);
-  const layout = pick(layouts.filter((l) => l !== 'dice' || n <= 6), rng);
+  const n = pick(options, rng);
+  const layout = pick(layouts, rng);
   const q = { rung, n, text: String(n), layout, options, answerIndex: n - first };
-  return layout === 'groups' ? { ...q, groups: makeGroups(n, rng) } : q;
+  return layout === 'dice' ? { ...q, dice: splitDice(n, dice, rng) } : q;
 }
 
-function buildHowRound(plan, rng) {
-  const out = [];
-  for (const rung of plan) out.push(buildHowMany(rung, rng, out.length ? out[out.length - 1].n : 0));
-  return out;
-}
+const buildHowRound = (plan, rng) => plan.map((rung) => buildHowMany(rung, rng));
 
 function regroupText(q) {
   const { n, layout } = q;
-  if (layout === 'groups') return `${n} = ${q.groups.map((g) => g.size).join(' + ')}`;
+  if (layout === 'dice' && q.dice.length > 1) return `${n} = ${q.dice.join(' + ')}`;
   if (n <= 5) return `There were ${n}.`;
   if (layout === 'dice') return `${n} = 3 + 3`;
   const first = n > 10 ? 10 : 5;
   return `${n} = ${first} + ${n - first}`;
 }
 
-const familyOf = (q) => (q.layout === 'groups' ? 'scatter' : 'structured');
-function clampFlash(ms, family) {
-  const t = TIMING[family];
-  return Number.isFinite(ms) ? Math.round(Math.min(t.ceiling, Math.max(t.floor, ms))) : t.start;
+function clampFlash(ms) {
+  return Number.isFinite(ms) ? Math.round(Math.min(TIMING.ceiling, Math.max(TIMING.floor, ms))) : TIMING.start;
 }
 // streak: right answers in a row, counting this one
-function nextFlash(ms, family, correct, streak) {
-  if (!correct) return clampFlash(ms * 1.2, family);
-  return streak >= 3 ? clampFlash(ms * 0.85, family) : ms;
+function nextFlash(ms, correct, streak) {
+  if (!correct) return clampFlash(ms * 1.2);
+  return streak >= 3 ? clampFlash(ms * 0.85) : ms;
 }
-const afterPromotion = (ms, family) => Math.max(ms, Math.round((ms + TIMING[family].start) / 2));
+const afterPromotion = (ms) => Math.max(ms, Math.round((ms + TIMING.start) / 2));
+
+// ms: from the choices appearing to the tap. A second look gives time to count, so it is worth one.
+function pointsFor(ok, ms, replayed) {
+  if (!ok) return 0;
+  if (replayed) return 1;
+  return ms <= FAST_MS ? 3 : ms <= STEADY_MS ? 2 : 1;
+}
 
 // mulberry32: the page uses it only for ?seed= (the browser test); tests use it to replay a failure.
 function seededRng(seed) {
@@ -2001,35 +2014,35 @@ const dot = (x, y, r) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '"/>'
 const box = (x, y, w, h, round) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + round + '"/>';
 const picture = (w, h, body) => '<svg class="es-dots" viewBox="-2 -2 ' + (w + 4) + ' ' + (h + 4) + '" aria-hidden="true">' + body + '</svg>';
 
-// Ten-frames (two rows of five) and bars (a row of ten with a gap after five). Over ten starts a second one.
-function boxes(n, columns) {
-  const total = n > 10 ? 20 : 10;
-  let body = '', width = 0, height = 0;
+// Ten-frames: two rows of five, and a second frame below for the level that goes past ten.
+function frames(n, total) {
+  let body = '';
   for (let i = 0; i < total; i++) {
-    const inTen = i % 10, column = inTen % columns, row = Math.floor(inTen / columns);
-    const x = column * 20 + (columns === 10 && column >= 5 ? 8 : 0);
-    const y = row * 20 + Math.floor(i / 10) * (columns === 10 ? 28 : 48);
+    const x = (i % 5) * 20, y = Math.floor((i % 10) / 5) * 20 + Math.floor(i / 10) * 48;
     body += box(x, y, 20, 20, 2) + (i < n ? dot(x + 10, y + 10, 7) : '');
-    width = Math.max(width, x + 20);
-    height = Math.max(height, y + 20);
   }
-  return picture(width, height, body);
+  return picture(100, total > 10 ? 88 : 40, body);
 }
 
-// In a group, 3 is a triangle and 2 leans across its corner's diagonal, so two groups never make one long row.
-function groupPips({ size, spot }) {
-  if (size === 3) return [[50, 25], [25, 75], [75, 75]];
-  if (size === 2 && (spot === 0 || spot === 3)) return [[75, 25], [25, 75]];
-  return PIPS[size];
+// Where one, two or three dice sit: apart, and never in a straight row.
+const SPOTS = { 1: [[0, 0]], 2: [[0, 0], [115, 115]], 3: [[57.5, 0], [0, 115], [115, 115]] };
+
+// A fixed jumble of dots that fills whatever shape the stage is, to wipe the picture just seen.
+function maskSvg() {
+  let body = '';
+  for (let i = 0; i < 80; i++) {
+    const column = i % 10, row = Math.floor(i / 10);
+    body += dot(column * 20 + 10 + ((i * 37) % 13) - 6, row * 20 + 10 + ((i * 53) % 11) - 5, 5 + ((i * 7) % 4));
+  }
+  return '<svg class="es-mask" viewBox="0 0 200 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + body + '</svg>';
 }
 
 function dotsSvg(q) {
-  if (q.layout === 'frame') return boxes(q.n, 5);
-  if (q.layout === 'bar') return boxes(q.n, 10);
-  if (q.layout === 'dice') return picture(100, 100, box(0, 0, 100, 100, 16) + PIPS[q.n].map(([x, y]) => dot(x, y, 10)).join(''));
-  return picture(100, 100, q.groups.map((g) => {
-    const left = (g.spot % 2) * 50 + 5 + g.dx, top = Math.floor(g.spot / 2) * 50 + 5 + g.dy;
-    return groupPips(g).map(([x, y]) => dot(left + x * 0.4, top + y * 0.4, 4.5)).join('');
+  if (q.layout === 'frame') return frames(q.n, q.rung === 3 ? 20 : 10);
+  const spots = SPOTS[q.dice.length], size = q.dice.length === 1 ? 100 : 215;
+  return picture(size, size, q.dice.map((face, i) => {
+    const [left, top] = spots[i];
+    return box(left, top, 100, 100, 16) + PIPS[face].map(([x, y]) => dot(left + x, top + y, 10)).join('');
   }).join(''));
 }
 
@@ -2038,7 +2051,6 @@ function dotsSvg(q) {
 
 const GAME_ID = 'estimation';
 const RIGHT_PAUSE_MS = 900;
-const ACTIVITY_INTRO = { about: 'Pick the one that is about right.', how: 'Look quickly. How many did you see?' };
 const $ = (id) => document.getElementById(id);
 const sfx = (n) => { if (window.KidsGames) window.KidsGames.sfx(n); };
 const say = (t) => { if (window.KidsGames) window.KidsGames.say(t); };
@@ -2065,9 +2077,10 @@ function squares(on) { return Array.from({ length: ROUND_LENGTH }, (_, i) => (i 
 
 function showActivity() {
   for (const b of $('es-acts').children) b.setAttribute('aria-pressed', String(b.dataset.activity === save.activity));
-  $('es-intro').textContent = ACTIVITY_INTRO[save.activity];
   $('es-example-about').hidden = save.activity !== 'about';
   $('es-example-how').hidden = save.activity !== 'how';
+  const { rung } = trackOf(save, save.activity);
+  for (const b of $('es-levels').children) b.setAttribute('aria-pressed', String(Number(b.dataset.level) === rung));
 }
 
 // ---- a round ----
@@ -2078,7 +2091,7 @@ function clearTimers() { if (round) round.timers.splice(0).forEach(clearTimeout)
 function startRound() {
   const activity = save.activity;
   const plan = planRound(trackOf(save, activity).rung, random);
-  round = { activity, questions: activity === 'how' ? buildHowRound(plan, random) : buildRound(plan, random), i: 0, results: [], trials: [], flash: { ...save.flash }, streak: { structured: 0, scatter: 0 }, timers: [] };
+  round = { activity, questions: activity === 'how' ? buildHowRound(plan, random) : buildRound(plan, random), i: 0, results: [], trials: [], flash: save.flash, streak: 0, timers: [] };
   $('es-play-area').classList.toggle('es-play--how', activity === 'how');
   $('es-tiles').style.setProperty('--cols', activity === 'how' ? 4 : 3);
   showScreen('es-game');
@@ -2121,7 +2134,7 @@ function showChoices() {
   round.shownAt = performance.now();
 }
 
-// Tap, short wait, the picture, a short blank, then the choices. A second look replays it with the choices put away.
+// Tap, short wait, the picture, a jumble of dots to wipe it, then the choices. A second look replays it with the choices put away.
 function flash() {
   const q = round.questions[round.i], began = performance.now();
   $('es-look').hidden = true;
@@ -2131,15 +2144,16 @@ function flash() {
   later(() => {
     $('es-flash').innerHTML = dotsSvg(q);
     later(() => {
-      $('es-flash').innerHTML = '';
+      $('es-flash').innerHTML = maskSvg();
       later(() => {
+        $('es-flash').innerHTML = '';
         if (!$('es-tiles').children.length) showChoices();
         else round.shownAt += performance.now() - began;   // a second look is not thinking time
         $('es-tiles').style.visibility = '';
         $('es-again-look').hidden = round.replayed;
         say('Pick how many.');
       }, MASK_MS);
-    }, fixedFlash || round.flash[familyOf(q)]);
+    }, fixedFlash || round.flash);
   }, LOOK_DELAY_MS);
 }
 
@@ -2160,15 +2174,16 @@ function answer(tile) {
   round.answered = true;
   const q = round.questions[round.i], how = round.activity === 'how';
   const chosen = Number(tile.dataset.i), ok = chosen === q.answerIndex;
-  round.results.push({ rung: q.rung, ok });
+  const result = { rung: q.rung, ok };
+  round.results.push(result);
   const trial = { t: Date.now(), activity: round.activity, rung: q.rung, q: q.text, ok, ms: Math.round(performance.now() - round.shownAt), dist: chosen - q.answerIndex };
   if (how) {
-    const family = familyOf(q);
-    Object.assign(trial, { replay: round.replayed, flash: round.flash[family] });
+    result.points = pointsFor(ok, trial.ms, round.replayed);
+    Object.assign(trial, { replay: round.replayed, flash: round.flash, points: result.points });
     if (!(ok && round.replayed)) {   // right after a second look says nothing about whether the flash can be shorter
-      round.streak[family] = ok ? round.streak[family] + 1 : 0;
-      round.flash[family] = nextFlash(round.flash[family], family, ok, round.streak[family]);
-      round.streak[family] %= 3;
+      round.streak = ok ? round.streak + 1 : 0;
+      round.flash = nextFlash(round.flash, ok, round.streak);
+      round.streak %= 3;
     }
   }
   round.trials.push(trial);
@@ -2205,42 +2220,25 @@ function next() {
 
 function finishRound() {
   const { activity } = round;
-  const score = round.results.filter((r) => r.ok).length;
-  const { save: track, moved: step } = afterRound(trackOf(save, activity), round.results, today());
+  const how = activity === 'how';
+  const score = round.results.reduce((sum, r) => sum + (how ? r.points : r.ok ? 1 : 0), 0);
+  const bestOf = (track) => (how ? track.points : track.best);
+  const before = trackOf(save, activity), rungPlayed = before.rung;
+  const { save: track, moved: step } = afterRound(before, round.results, today());
   save = round.trials.reduce(pushTrial, putTrack(save, activity, track));
-  if (activity === 'how') {
-    const ease = step === 1 ? afterPromotion : (ms) => ms;
-    save.flash = { structured: ease(round.flash.structured, 'structured'), scatter: ease(round.flash.scatter, 'scatter') };
-  }
-  const rungPlayed = trackOf(save, activity).rung - step;
+  if (how) save.flash = step === 1 ? afterPromotion(round.flash) : round.flash;
   persist();
   try { if (window.KidsGames) window.KidsGames.recordSession(GAME_ID); } catch (e) { /* no hub square, but play goes on */ }
   clearTimers();
   round = null;
+  const best = bestOf(trackOf(save, activity))[rungPlayed];
+  const beaten = how && score > (bestOf(before)[rungPlayed] || 0) && rungPlayed in bestOf(before);
   $('es-done-squares').innerHTML = squares(ROUND_LENGTH);
-  $('es-score').textContent = score + ' right. Your best: ' + trackOf(save, activity).best[rungPlayed] + '.';
+  $('es-score').textContent = score + (how ? ' points. ' : ' right. ') + (beaten ? 'New best!' : 'Your best: ' + best + '.');
   $('es-harder').hidden = step !== 1;
-  showRung();
   showScreen('es-results');
   sfx('win');
   $('es-again').focus({ preventScroll: true });
-}
-
-function showRung() {
-  const { rung } = trackOf(save, save.activity);
-  const looked = save.activity === 'how' ? ' · Looked for ' + (save.flash.structured / 1000).toFixed(1) + ' s' : '';
-  $('es-rung').textContent = 'Level ' + rung + ' of ' + TOP_RUNG + looked;
-  $('es-easier').disabled = rung <= 1;
-  $('es-tougher').disabled = rung >= TOP_RUNG;
-}
-function changeRung(delta) {
-  const track = setRung(trackOf(save, save.activity), delta);
-  save = { ...putTrack(save, save.activity, track), last: today() };
-  persist();
-  $('es-harder').hidden = true;
-  showRung();
-  sfx('tap');
-  say($('es-rung').textContent);
 }
 
 // Leaving mid-round saves nothing: no square, no best, no ladder move, no change to the flash time.
@@ -2266,8 +2264,14 @@ $('es-next').addEventListener('click', () => { sfx('tap'); next(); });
 $('es-look').addEventListener('click', () => { if (round) { sfx('tap'); flash(); } });
 $('es-again-look').addEventListener('click', () => { if (round && !round.answered) { round.replayed = true; sfx('tap'); flash(); } });
 $('es-tiles').addEventListener('click', (e) => { const t = e.target.closest('.kg-tile'); if (t) answer(t); });
-$('es-easier').addEventListener('click', () => changeRung(-1));
-$('es-tougher').addEventListener('click', () => changeRung(1));
+$('es-levels').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-level]');
+  if (!b) return;
+  save = pickLevel(save, save.activity, Number(b.dataset.level), today());
+  persist();
+  showActivity();
+  sfx('tap');
+});
 
 drawLine($('es-example'), 12, 5);
 $('es-example-dots').innerHTML = dotsSvg({ n: 7, layout: 'frame' });
