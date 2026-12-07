@@ -9,3 +9,11 @@
 - Decisions by Rob (same day): name **Estimation** (hub names are plain and descriptive; "Quick Look" was not); paint **teal** (Day #00758A / white text 5.37:1, Dusk #35D0DC / ink text 9.85:1); hub with seven tiles is fine; design v3 approved; Look again **on**. "Estimation" (one 10-letter word) re-measured in the narrowest tile (844x390, 93 px): name fits.
 - Names from here: game id and folder `estimation`, page `docs/estimation.html`, app root `es-app`, build prefix `ES_`, saves `kidsgames_estimation_<name>`, branch `feature/estimation`.
 - Task 0 done. Next: Task 1 (wire the empty game into the build).
+
+## 2026-12-07: Task 1 (empty game wired in)
+
+- Skeleton `games/estimation/`, BUILD 7 in `build.sh`, CI game list, grown-ups guide line, README build line. Minimal play-test written first and seen to fail (no built page), then pass.
+- Ruling: the `teal` token went into `shared/tokens.css` now, not in Task 8 — without it the page falls back to blue. `DESIGN.md` entry still belongs to Task 8.
+- Ruling: PRODUCT.md and the README game description wait for Task 8 — the game does nothing yet, so listing it as live would be wrong.
+- Money's task also fixed a stray `\n` in `_cleanup`; already fixed on master, nothing to do.
+- Verified: `bash build.sh` (no warnings), Estimation play-test ok, Money play-test 5223 checks, 269 unit tests. Rebuilt `docs/` not committed.
