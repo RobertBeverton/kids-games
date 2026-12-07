@@ -87,3 +87,45 @@ export function setRung(save, delta) {
 export function pushTrial(save, entry) {
   return { ...save, log: [...save.log, entry].slice(-LOG_MAX) };
 }
+
+// ---- About how much? ----
+
+export const STEPS = { 1: 5, 2: 10, 3: 5 };   // gap between the benchmarks offered at each rung
+const BENCH_SHARE = 0.18;                     // sums that land exactly on a benchmark are too easy: keep them rare
+const nearestTo = (x, step) => Math.round(x / step) * step;
+const span = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
+
+const POOLS = {};
+export function poolFor(rung) {
+  if (POOLS[rung]) return POOLS[rung];
+  let pool;
+  if (rung === 3) {
+    pool = [];
+    for (const a of span(3, 39)) for (const b of span(3, 39)) for (const op of ['+', '-']) {
+      const sign = op === '+' ? 1 : -1, exact = a + sign * b, best = nearestTo(exact, 5);
+      // rounding each number first must give the same answer, or the taught strategy would be marked wrong
+      if (exact < 6 || exact > 40 || Math.abs(exact - best) > 1.5 || nearestTo(a, 5) + sign * nearestTo(b, 5) !== best) continue;
+      pool.push({ text: `${a} ${op} ${b}`, a, b, op, exact });
+    }
+  } else {
+    const numbers = rung === 1 ? span(3, 39) : span(1, 99);
+    pool = numbers.filter((n) => n % 5 !== 0).map((n) => ({ text: String(n), a: n, exact: n }));
+  }
+  return (POOLS[rung] = pool);
+}
+
+// The answer's position is picked first, then a question whose lowest option stays at 0 or above.
+export function buildAbout(rung, rng, used = new Set()) {
+  const step = STEPS[rung], slot = Math.floor(rng() * 3);
+  let pool = poolFor(rung).filter((q) => !used.has(q.text) && nearestTo(q.exact, step) >= slot * step);
+  if (rung === 3) { const onBench = rng() < BENCH_SHARE; pool = pool.filter((q) => (q.exact % step === 0) === onBench); }
+  const q = pool[Math.floor(rng() * pool.length)];
+  used.add(q.text);
+  const low = nearestTo(q.exact, step) - slot * step;
+  return { ...q, rung, options: [low, low + step, low + 2 * step], answerIndex: slot };
+}
+
+export function buildRound(plan, rng) {
+  const used = new Set();
+  return plan.map((rung) => buildAbout(rung, rng, used));
+}

@@ -1,0 +1,61 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { STEPS, poolFor, buildAbout, buildRound, planRound } from '../js/engine.js';
+import { rng } from './rng.js';
+
+const nearest = (x, step) => Math.round(x / step) * step;
+const many = (rung, n = 20000) => { const r = rng(rung), out = []; while (out.length < n) { const used = new Set(); for (let i = 0; i < 10; i++) out.push(buildAbout(rung, r, used)); } return out; };
+
+describe('pools', () => {
+  it('are big enough', () => {
+    assert.equal(poolFor(1).length, 30);           // personas and ponytail, 2026-12-07: 3-39 is enough for the first rung
+    assert.ok(poolFor(2).length >= 60);
+    assert.ok(poolFor(3).filter((q) => q.exact % 5 !== 0).length >= 150);
+  });
+});
+
+for (const rung of [1, 2, 3]) {
+  describe('rung ' + rung, () => {
+    const step = STEPS[rung], qs = many(rung);
+    it('offers three neighbouring benchmarks, low to high, with the nearest one marked right', () => {
+      for (const q of qs) {
+        assert.ok(q.options[0] >= 0 && q.options[0] % step === 0);
+        assert.deepEqual(q.options, [q.options[0], q.options[0] + step, q.options[0] + 2 * step]);
+        assert.equal(q.options[q.answerIndex], nearest(q.exact, step), JSON.stringify(q));
+      }
+    });
+    it('puts the answer low, middle and high equally often', () => {
+      for (const slot of [0, 1, 2]) {
+        const share = qs.filter((q) => q.answerIndex === slot).length / qs.length;
+        assert.ok(Math.abs(share - 1 / 3) < 0.03, slot + ': ' + share);
+      }
+    });
+    it('never repeats a question in a round', () => {
+      for (let i = 0; i < qs.length; i += 10) assert.equal(new Set(qs.slice(i, i + 10).map((q) => q.text)).size, 10);
+    });
+    it('keeps to the rung rules', () => {
+      for (const q of qs) {
+        if (rung === 1) assert.ok(q.a >= 3 && q.a <= 39 && q.a % 5 !== 0);
+        if (rung === 2) assert.ok(q.a >= 1 && q.a <= 99 && q.a % 5 !== 0);
+        if (rung === 3) {
+          assert.ok(q.a >= 3 && q.b >= 3 && q.exact >= 6 && q.exact <= 40);
+          assert.equal(q.exact, q.op === '+' ? q.a + q.b : q.a - q.b);
+          const [ra, rb] = [nearest(q.a, 5), nearest(q.b, 5)];
+          assert.equal(q.op === '+' ? ra + rb : ra - rb, q.options[q.answerIndex], 'rounding first must give the right answer: ' + q.text);
+          assert.ok(Math.abs(q.exact - q.options[q.answerIndex]) <= 1.5);
+        }
+      }
+    });
+  });
+}
+
+it('rung 3 asks an exact-benchmark sum at most one time in five', () => {
+  const share = many(3).filter((q) => q.exact % 5 === 0).length / 20000;
+  assert.ok(share > 0.05 && share <= 0.2, String(share));
+});
+
+it('builds a round from its plan', () => {
+  const r = rng(5), plan = planRound(3, r), qs = buildRound(plan, r);
+  assert.deepEqual(qs.map((q) => q.rung), plan);
+  assert.deepEqual(buildRound(planRound(3, rng(9)), rng(9)), buildRound(planRound(3, rng(9)), rng(9)));
+});

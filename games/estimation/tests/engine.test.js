@@ -2,7 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { ROUND_LENGTH, LOG_MAX, WINDOW, defaultsFor, normaliseSave, applyGap, planRound, afterRound, setRung, pushTrial } from '../js/engine.js';
 
-export const rng = (seed) => () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let x = Math.imul(seed ^ (seed >>> 15), 1 | seed); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+import { rng } from './rng.js';
 const DAY = '2026-12-07';
 const at = (rung) => ({ ...normaliseSave(null, null), rung });
 const round = (save, right, n = save.rung === 1 ? 10 : 7) => afterRound(save, [...Array(n)].map((_, i) => ({ rung: save.rung, ok: i < right })).concat([...Array(10 - n)].map(() => ({ rung: 1, ok: false }))), DAY);

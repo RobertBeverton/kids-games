@@ -17,3 +17,12 @@
 - Ruling: PRODUCT.md and the README game description wait for Task 8 — the game does nothing yet, so listing it as live would be wrong.
 - Money's task also fixed a stray `\n` in `_cleanup`; already fixed on master, nothing to do.
 - Verified: `bash build.sh` (no warnings), Estimation play-test ok, Money play-test 5223 checks, 269 unit tests. Rebuilt `docs/` not committed.
+
+## 2026-12-07: Tasks 2 to 4 (pools, engine, questions)
+
+- Pool audit: rung 1 = 30, rung 2 = 80, rung 3 = 586. Rung 1 missed the plan's gate of 60. Put to four viewpoints (child, Year 1 teacher, parent, ponytail), all picked: keep 3-39 and accept it. Question wording: a big number and "Which is nearest?".
+- Ruling: 227 of rung 3's 586 sums land exactly on a benchmark (39%, over the 20% rule), so the generator draws those 18% of the time. 359 others remain.
+- Ruling: dropped the trial log's `exact` flag — the choices are benchmarks, so the exact result is only ever offered when it is also correct; the flag could not spot a child who calculates. Response time is the only signal left.
+- Ruling: dropped "no more than two in a row in the same slot" — it would let a child rule out a slot.
+- Ruling: the save holds only what About how much? uses (one rung, no activity maps, no flash times). Later activities add keys; `normaliseSave` makes that safe.
+- Note: with 7 current-rung questions per round, the 20-answer window means promotion takes three rounds at rung 2 and up, two at rung 1.
