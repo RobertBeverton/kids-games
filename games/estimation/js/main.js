@@ -1,5 +1,5 @@
 // Estimation: screens and timers
-import { ROUND_LENGTH, STEPS, LOOK_DELAY_MS, MASK_MS, normaliseSave, applyGap, trackOf, putTrack, planRound, buildRound, buildHowRound, afterRound, setRung, pushTrial, revealText, regroupText, nextFlash, afterPromotion, pointsFor, seededRng } from './engine.js';
+import { ROUND_LENGTH, STEPS, LOOK_DELAY_MS, MASK_MS, normaliseSave, applyGap, trackOf, putTrack, planRound, buildRound, buildHowRound, afterRound, pickLevel, pushTrial, revealText, regroupText, nextFlash, afterPromotion, pointsFor, seededRng } from './engine.js';
 import { dotsSvg, maskSvg } from './pictures.js';
 
 const GAME_ID = 'estimation';
@@ -217,16 +217,12 @@ $('es-next').addEventListener('click', () => { sfx('tap'); next(); });
 $('es-look').addEventListener('click', () => { if (round) { sfx('tap'); flash(); } });
 $('es-again-look').addEventListener('click', () => { if (round && !round.answered) { round.replayed = true; sfx('tap'); flash(); } });
 $('es-tiles').addEventListener('click', (e) => { const t = e.target.closest('.kg-tile'); if (t) answer(t); });
-// Picking a level starts its record afresh; tapping the one already picked changes nothing.
 $('es-levels').addEventListener('click', (e) => {
   const b = e.target.closest('[data-level]');
   if (!b) return;
-  const track = trackOf(save, save.activity), delta = Number(b.dataset.level) - track.rung;
-  if (delta) {
-    save = { ...putTrack(save, save.activity, setRung(track, delta)), last: today() };
-    persist();
-    showActivity();
-  }
+  save = pickLevel(save, save.activity, Number(b.dataset.level), today());
+  persist();
+  showActivity();
   sfx('tap');
 });
 

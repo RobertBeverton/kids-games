@@ -75,3 +75,5 @@ Design: `docs/superpowers/specs/2026-12-07-estimation-first-feedback-design.md`.
 - Ruling: one flash time instead of two; an older save keeps its frames-and-dice time. Cost if wrong: three dice start too fast for a child tuned on one die (a wrong answer lengthens it).
 - Ruling: the sentence under the activity buttons is gone, to make room for the level buttons; the worked example says the same. Cost if wrong: a grown-up has less to go on.
 - Ruling: the first How many? round says "Your best", "New best!" only when an earlier best is beaten.
+- Review fixes: picking a harder level now eases a short flash; a count may repeat (never twice running was a clue worth one choice in four); "New best!" and the move up are now tested. This replaces the earlier "never the same count twice in a row" ruling. Cost if wrong: level 1 sometimes shows the same picture twice running.
+- Left as is: a tablet that sleeps with the choices up counts that time, so the next right answer scores 1.

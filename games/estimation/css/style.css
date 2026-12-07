@@ -38,9 +38,9 @@
 /* How many?: the dot picture takes the space the number has in the other activity */
 .es-acts { width: 100%; max-width: 480px; }
 .es-acts .kg-seg__opt { padding-inline: var(--s1); font-size: var(--t-body); line-height: 1.15; }
-.es-dots { display: block; width: 100%; height: 100%; }
+.es-dots, .es-mask { display: block; width: 100%; height: 100%; }
 .es-dots rect { fill: var(--ground-2); stroke: var(--line); stroke-width: 1.2; }
-.es-dots circle { fill: var(--paint); stroke: var(--ink); stroke-width: 1.2; }
+.es-dots circle, .es-mask circle { fill: var(--paint); stroke: var(--ink); stroke-width: 1.2; }
 .es-stage[hidden] { display: none; }
 .es-stage { position: relative; flex: 1 1 0; min-height: 0; display: flex; justify-content: center; align-items: center; }
 .es-flash { position: absolute; inset: var(--s2) 0; max-width: 420px; max-height: 320px; margin: auto; }
@@ -51,10 +51,7 @@
 .es-play--how .es-reveal { min-height: 40px; }
 .es-play--how .es-why { font-size: var(--t-lead); margin: 0; }
 .es-example-dots { height: 80px; }
-.es-levels { flex-wrap: nowrap; }
-#es-settings .es-levels .kg-seg__opt { flex: 1 1 0; min-width: 0; justify-content: center; min-height: 48px; }
-.es-mask { display: block; width: 100%; height: 100%; }
-.es-mask circle { fill: var(--paint); stroke: var(--ink); stroke-width: 1.2; }
+#es-settings .es-levels .kg-seg__opt { flex: 1 1 0; min-width: 0; min-height: 48px; }
 
 /* A phone on its side: number beside its question, reveal beside Next */
 @media (max-height: 520px) {
@@ -83,7 +80,7 @@
   .es-example-dots { height: 52px; }
   #es-settings .kg-title { font-size: var(--t-title); }
   #es-settings .es-example .es-why { display: none; }
-  #es-settings .es-acts .kg-seg__opt, #es-settings .es-levels .kg-seg__opt { min-height: 44px; }
+  #es-settings .es-acts .kg-seg__opt { min-height: 44px; }
   #es-results { padding-block: var(--s2); }
   #es-results .es-centre { gap: var(--s2); }
 }

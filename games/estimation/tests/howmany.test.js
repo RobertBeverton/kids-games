@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { TIMING, buildHowRound, regroupText, nextFlash, afterPromotion, pointsFor, normaliseSave, applyGap, trackOf, putTrack, setRung, afterRound, seededRng as rng } from '../js/engine.js';
+import { TIMING, buildHowRound, regroupText, nextFlash, afterPromotion, pointsFor, pickLevel, normaliseSave, applyGap, trackOf, putTrack, setRung, afterRound, seededRng as rng } from '../js/engine.js';
 import { dotsSvg, maskSvg } from '../js/pictures.js';
 
 const RANGE = { 1: [2, 6], 2: [3, 10], 3: [7, 15] };
@@ -61,8 +61,14 @@ for (const rung of [1, 2, 3]) {
     it('draws a ten-frame the same size whatever the count', () => {
       for (const q of qs.filter((x) => x.layout === 'frame')) assert.equal(count(dotsSvg(q), /<rect/g), rung === 3 ? 20 : 10, 'boxes for ' + q.n);
     });
-    it('never shows the same count twice in a row', () => {
-      for (let i = 1; i < qs.length; i++) if (i % 10) assert.notEqual(qs[i].n, qs[i - 1].n);
+    it('gives no clue from the question before: its count is as likely as any other choice', () => {
+      let offered = 0, repeated = 0;
+      for (let i = 1; i < qs.length; i++) {
+        if (!(i % 10) || !qs[i].options.includes(qs[i - 1].n)) continue;
+        offered += 1;
+        if (qs[i].n === qs[i - 1].n) repeated += 1;
+      }
+      assert.ok(Math.abs(repeated / offered - 0.25) < 0.03, String(repeated / offered));
     });
     it('draws exactly that many dots and writes no number', () => {
       for (const q of qs.slice(0, 500)) {
@@ -128,6 +134,24 @@ describe('points', () => {
     assert.equal(round(first, 3).points[1], 30);
     assert.deepEqual(afterRound(trackOf(start, 'about'), Array(10).fill({ rung: 1, ok: true }), '2026-12-08').save.points, {});
     assert.deepEqual(normaliseSave({ how: { points: { 1: 31, 2: 12, x: 3 } } }, null).how.points, { 2: 12 });
+  });
+});
+
+describe('picking a level on the start page', () => {
+  const start = { ...normaliseSave({ rung: 1, how: { rung: 1, recent: [true, true], bad: 1 }, flash: 600 }, null) };
+  it('moves only that activity, starts its record afresh and dates it', () => {
+    const s = pickLevel(start, 'how', 3, '2026-12-08');
+    assert.deepEqual([s.how.rung, s.how.recent, s.how.bad, s.rung, s.last], [3, [], 0, 1, '2026-12-08']);
+    const about = pickLevel(start, 'about', 2, '2026-12-08');
+    assert.deepEqual([about.rung, about.how.rung, about.last], [2, 1, '2026-12-08']);
+  });
+  it('eases a very short flash when How many? gets harder, and only then', () => {
+    assert.equal(pickLevel(start, 'how', 3, '2026-12-08').flash, afterPromotion(600));
+    assert.equal(pickLevel(start, 'about', 3, '2026-12-08').flash, 600);
+    assert.equal(pickLevel(pickLevel(start, 'how', 3, '2026-12-08'), 'how', 2, '2026-12-08').flash, afterPromotion(600));
+  });
+  it('changes nothing when the level is already picked', () => {
+    assert.equal(pickLevel(start, 'how', 1, '2026-12-08'), start);
   });
 });
 

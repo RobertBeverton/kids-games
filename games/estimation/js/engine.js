@@ -108,6 +108,14 @@ export function setRung(save, delta) {
   return { ...save, rung: clampRung(save.rung + delta), recent: [], bad: 0 };
 }
 
+// The level buttons on the start page. Going up in How many? eases a short flash, as moving up by play does.
+export function pickLevel(save, activity, level, today) {
+  const track = trackOf(save, activity), delta = level - track.rung;
+  if (!delta) return save;
+  const next = { ...putTrack(save, activity, setRung(track, delta)), last: today };
+  return activity === 'how' && delta > 0 ? { ...next, flash: afterPromotion(next.flash) } : next;
+}
+
 export function pushTrial(save, entry) {
   return { ...save, log: [...save.log, entry].slice(-LOG_MAX) };
 }
@@ -199,21 +207,17 @@ function splitDice(n, k, rng) {
 }
 
 // Four neighbouring counts, all inside the level, picked before the answer: otherwise some sets give it away
-// ("6 7 8 9" when the level stops at 6). Never the same count twice in a row.
-export function buildHowMany(rung, rng, previous) {
+// ("6 7 8 9" when the level stops at 6). A count may repeat: ruling the last one out would be a clue.
+function buildHowMany(rung, rng) {
   const { counts: [lowest, highest], dice, layouts } = HOW_RUNGS[rung];
   const first = pick(span(lowest, highest - 3), rng), options = span(first, first + 3);
-  const n = pick(options.filter((x) => x !== previous), rng);
+  const n = pick(options, rng);
   const layout = pick(layouts, rng);
   const q = { rung, n, text: String(n), layout, options, answerIndex: n - first };
   return layout === 'dice' ? { ...q, dice: splitDice(n, dice, rng) } : q;
 }
 
-export function buildHowRound(plan, rng) {
-  const out = [];
-  for (const rung of plan) out.push(buildHowMany(rung, rng, out.length ? out[out.length - 1].n : 0));
-  return out;
-}
+export const buildHowRound = (plan, rng) => plan.map((rung) => buildHowMany(rung, rng));
 
 export function regroupText(q) {
   const { n, layout } = q;

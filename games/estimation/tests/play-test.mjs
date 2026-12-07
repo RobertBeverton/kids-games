@@ -160,7 +160,7 @@ for (const size of [[360, 640], [844, 390]]) {
 }
 
 // ---- How many? ----
-const expectedHow = (rung, seed = 7) => { const r = seededRng(seed); return buildHowRound(planRound(rung, r), r); };
+const expectedHow = (rung, seed = 7, nth = 1) => { const r = seededRng(seed); let out; for (let i = 0; i < nth; i++) out = buildHowRound(planRound(rung, r), r); return out; };
 const dots = (page) => page.locator('#es-flash .es-dots circle').count();
 const FLASH = 700;
 async function openHow(opts = {}) {
@@ -229,8 +229,16 @@ async function playHow(page, questions, { wrongAt = [], againAt = [0], slowAt = 
   check(s.log.map((t) => t.points).join() === '1,1,1,2,0,3,0,3,3,3', 'points: ' + s.log.map((t) => t.points));
   check(s.how.points['1'] === 17, 'best points: ' + JSON.stringify(s.how.points));
   check((await page.locator('#es-score').innerText()) === '17 points. Your best: 17.', 'results line: ' + (await page.locator('#es-score').innerText()));
-  // Stop in the middle of a flash: nothing more appears and nothing is saved
   await page.locator('#es-again').click();
+  await playHow(page, expectedHow(1, 7, 2), { againAt: [], tag: 'age5-second' });
+  check((await page.locator('#es-score').innerText()) === '30 points. New best!', 'better round: ' + (await page.locator('#es-score').innerText()));
+  check(await page.locator('#es-harder').isVisible() && (await stored(page)).how.rung === 2, 'two good rounds should move up and say so');
+  await page.locator('#es-done').click();
+  check((await levelPressed(page)) === '2', 'the start page should show the new level');
+  await page.locator('#es-play').click();
+  await page.locator('#es-stop').click();
+  // Stop in the middle of a flash: nothing more appears and nothing is saved
+  await page.locator('#es-play').click();
   const before = JSON.stringify(await stored(page));
   await page.locator('#es-look').click();
   await page.locator('#es-stop').click();
