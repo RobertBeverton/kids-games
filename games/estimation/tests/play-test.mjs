@@ -150,8 +150,10 @@ for (const size of [[360, 640], [844, 390]]) {
 // ---- 5: the hub ----
 {
   const { ctx, page } = await open();
-  await page.evaluate(() => window.KidsGames.recordSession('estimation'));
   await page.goto(process.env.HUB || pathToFileURL(path.join(ROOT, 'docs', 'index.html')).href);
+  // recorded on the hub itself: storage written on one file:// page is not always there yet on the next (seen in CI)
+  await page.evaluate(() => window.KidsGames.recordSession('estimation'));
+  await page.reload();
   const tile = page.locator('.mark[data-game="estimation"]');
   check((await tile.getAttribute('href')) === 'estimation.html', 'hub: no Estimation tile linking to the game');
   check((await tile.locator('.kg-squares i.on').count()) === 1, 'hub: the finished round is not painted');
