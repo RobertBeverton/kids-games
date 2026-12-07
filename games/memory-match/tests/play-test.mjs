@@ -22,7 +22,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const { chromium } = await import(process.env.PLAYWRIGHT_CORE || 'playwright-core');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
-const URL = process.env.PAGE || pathToFileURL(path.join(ROOT, 'docs', 'memory-match.html')).href;
+const { serveDocs } = await import(pathToFileURL(path.join(ROOT, 'tools', 'serve-docs.mjs')).href);
+const SITE = await serveDocs(path.join(ROOT, 'docs'));
+const URL = process.env.PAGE || SITE + 'memory-match.html';
 const SIZES = { '2x4': 8, '3x4': 12, '4x4': 16, '4x5': 20 };
 const failures = [];
 const fail = (m) => { if (failures.length < 60) failures.push(m); };

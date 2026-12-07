@@ -25,11 +25,13 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const { chromium } = await import(process.env.PLAYWRIGHT_CORE || 'playwright-core');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
-const URL = process.env.PAGE || pathToFileURL(path.join(ROOT, 'docs', 'money.html')).href;
+const { serveDocs } = await import(pathToFileURL(path.join(ROOT, 'tools', 'serve-docs.mjs')).href);
+const SITE = await serveDocs(path.join(ROOT, 'docs'));
+const URL = process.env.PAGE || SITE + 'money.html';
 const SRC = pathToFileURL(path.join(ROOT, 'games', 'money', 'js')).href;
 const { ITEMS } = await import(SRC + '/items.js');
 const { LEVEL_IDS, ROUND_LENGTH, SORT, BUY, buyable, tooDear, sortMissesFor, priceTagText, formatPrice, howManyPool, wallFor, niceRound, pointsFor, MAX_POINTS, PRICE_TILES, PRICE_MIN_TILE, PRICE_MAX_TILE } = await import(SRC + '/engine.js');
-const HUB = process.env.HUB || pathToFileURL(path.join(ROOT, 'docs', 'index.html')).href;
+const HUB = process.env.HUB || SITE + 'index.html';
 const failures = [];
 let checks = 0;
 const check = (cond, m) => { checks++; if (!cond) failures.push(m); };
