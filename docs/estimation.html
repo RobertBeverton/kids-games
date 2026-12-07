@@ -540,6 +540,7 @@ button { font: inherit; color: inherit; }
 /* Estimation: styles. Shared parts live in shared/shell.css (kg-*). Paint is teal. */
 .es-screen[hidden] { display: none !important; }
 #es-settings { flex-direction: column; align-items: center; justify-content: space-between; padding: 0; }
+#es-settings > .kg-wrap { flex: 1; justify-content: center; }
 .es-centre { display: flex; flex-direction: column; align-items: center; gap: var(--s4); text-align: center; }
 #es-settings .es-centre { padding: var(--s5) var(--s4); }
 .es-intro { margin: 0; font-size: var(--t-lead); }
@@ -556,11 +557,18 @@ button { font: inherit; color: inherit; }
 .es-why { margin: 0 0 var(--s2); font-size: var(--t-body); white-space: pre-line; }
 .es-line:empty { display: none; }
 #es-results .kg-btn { white-space: nowrap; }
-.es-line { position: relative; height: 56px; margin: 0 var(--s5); }
-.es-line::before { content: ""; position: absolute; left: 0; right: 0; top: 18px; border-top: 3px solid var(--line); }
-.es-line span { position: absolute; top: 10px; height: 19px; border-left: 3px solid var(--line); }
-.es-line span b { position: absolute; top: 22px; left: -1px; transform: translateX(-50%); font-size: var(--t-small); }
-.es-line i { position: absolute; top: 9px; width: 21px; height: 21px; margin-left: -10px; border-radius: 50%; background: var(--paint); border: 3px solid var(--line); box-sizing: border-box; }
+.es-line { position: relative; height: 88px; margin: 0 var(--s5); font-weight: 700; }
+.es-line::before { content: ""; position: absolute; left: 0; right: 0; top: 42px; border-top: 3px solid var(--line); }
+.es-line span { position: absolute; top: 37px; height: 13px; margin-left: -1px; border-left: 2px solid var(--line); }
+.es-line span b { position: absolute; top: 20px; left: 0; transform: translateX(-50%); font-size: var(--t-lead); line-height: 1; }
+.es-line i { position: absolute; top: 33px; width: 21px; height: 21px; margin-left: -10px; border-radius: 50%; background: var(--paint); border: 3px solid var(--line); box-sizing: border-box; font-style: normal; }
+.es-line i b { position: absolute; top: 24px; left: 50%; transform: translateX(-50%); font-size: var(--t-small); }
+/* the jump to each benchmark: the shorter one is painted */
+.es-line em { position: absolute; top: 24px; height: 19px; box-sizing: border-box; border: 3px dashed var(--line); border-bottom: 0; border-radius: 50% 50% 0 0 / 100% 100% 0 0; }
+.es-line em b { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); font-size: var(--t-lead); font-style: normal; line-height: 1.1; }
+.es-line em.es-near { border-style: solid; border-color: var(--paint); border-width: 4px 4px 0; }
+.es-example { width: 100%; max-width: 480px; }
+.es-example .es-why { margin: var(--s2) 0 0; }
 .es-nextdock { min-height: 64px; display: flex; justify-content: center; align-items: center; }
 
 #es-results .es-centre { gap: var(--s3); }
@@ -570,16 +578,22 @@ button { font: inherit; color: inherit; }
 
 /* A phone on its side: number beside its question, reveal beside Next */
 @media (max-height: 520px) {
-  .es-play { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr auto auto; grid-template-areas: "hud hud" "figure prompt" "tiles tiles" "reveal next"; align-items: center; column-gap: var(--s4); }
+  .es-play { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr auto auto; grid-template-areas: "hud next" "figure prompt" "tiles tiles" "reveal reveal"; align-items: center; column-gap: var(--s4); row-gap: var(--s1); }
   .es-play > .kg-hud { grid-area: hud; }
-  .es-figure { grid-area: figure; margin: 0; justify-self: end; font-size: 3rem; }
+  .es-figure { grid-area: figure; margin: 0; justify-self: end; font-size: 2.25rem; }
   .es-prompt { grid-area: prompt; margin: 0; text-align: left; }
   .es-tiles { grid-area: tiles; }
-  .es-tiles .kg-tile { min-height: 72px; }
-  .es-reveal { grid-area: reveal; min-height: 88px; }
-  .es-why { margin-bottom: 0; }
-  .es-line { height: 48px; }
-  .es-nextdock { grid-area: next; }
+  .es-tiles .kg-tile { min-height: 64px; }
+  .es-reveal { grid-area: reveal; min-height: 88px; display: flex; justify-content: center; align-items: center; gap: var(--s4); }   /* line and words side by side */
+  .es-line { order: -1; flex: 1; }
+  .es-why { margin-bottom: 0; font-size: var(--t-small); line-height: 1.2; }
+  .es-line { height: 80px; }
+  #es-settings .kg-title .mk { width: 40px; height: 40px; }
+  #es-settings .kg-dock .kg-btn { min-height: 52px; }
+  .es-example .es-why { margin-top: 0; }
+  #es-settings .es-centre { padding-block: var(--s2); gap: var(--s2); }
+  .es-nextdock { grid-area: next; min-height: 52px; justify-content: flex-end; }
+  .es-nextdock .kg-btn { min-height: 48px; }
   #es-results { padding-block: var(--s2); }
   #es-results .es-centre { gap: var(--s2); }
   .es-ladder { margin-top: 0; align-items: center; }
@@ -779,7 +793,7 @@ button { font: inherit; color: inherit; }
         Feedback or bug? Raise it on GitHub
         <svg class="ic ic--sm"><use href="#i-link"/></svg>
       </a>
-      <p>Version 6a42698 07 Dec 10:02</p>
+      <p>Version 5bc9c76 07 Dec 10:49</p>
     </section>
   </div>
 </div>
@@ -807,8 +821,12 @@ button { font: inherit; color: inherit; }
   <!-- SCREEN 1: start. One activity so far, so there is nothing to choose. -->
   <div id="es-settings" class="kg-screen es-screen">
     <div class="kg-wrap es-centre">
-      <h1 class="kg-title kg-title--paint">Estimation</h1>
+      <h1 class="kg-title kg-title--paint"><svg class="mk" aria-hidden="true"><use href="#m-estimation"/></svg>Estimation</h1>
       <p class="es-intro">Pick the one that is about right.</p>
+      <div class="es-example" role="img" aria-label="12 is 2 from 10 and 3 from 15, so 10 is nearest.">
+        <div class="es-line" id="es-example" aria-hidden="true"></div>
+        <p class="es-why" aria-hidden="true">10 is nearest.</p>
+      </div>
     </div>
     <div class="kg-dock">
       <button class="kg-btn kg-btn--block" id="es-play" type="button"><svg class="ic ic--lg" aria-hidden="true"><use href="#i-play"/></svg><span>Play!</span></button>
@@ -1804,7 +1822,10 @@ function buildRound(plan, rng) {
 // The reveal teaches the strategy: round first, then work it out.
 function revealText(q) {
   const best = q.options[q.answerIndex];
-  if (q.rung !== 3) return `${q.a} is nearest to ${best}.`;
+  if (q.rung !== 3) {
+    const low = q.a - (q.a % STEPS[q.rung]), high = low + STEPS[q.rung];
+    return `${q.a - low} from ${low}. ${high - q.a} from ${high}.\n${best} is nearest.`;
+  }
   const sign = q.op === '-' ? '−' : '+';
   if (q.exact === best) return `${q.a} ${sign} ${q.b} = ${best}.`;
   const [ra, rb] = [nearestTo(q.a, 5), nearestTo(q.b, 5)];
@@ -1872,13 +1893,16 @@ function showQuestion() {
   say($('es-figure').textContent + '. ' + prompt);
 }
 
-// For one-number questions: where the number sits between the benchmarks.
-function drawLine(q) {
-  const step = STEPS[q.rung], lo = Math.max(0, q.options[0] - step), hi = q.options[2] + step;
-  const at = (n) => 'left:' + (100 * (n - lo)) / (hi - lo) + '%';
+// For one-number questions: a close-up of the two benchmarks either side, with the jump to each.
+function drawLine(el, a, step) {
+  const low = a - (a % step), high = low + step;
+  const at = (n) => (100 * (n - low)) / step + '%';
   let html = '';
-  for (let n = lo; n <= hi; n += step) html += '<span style="' + at(n) + '"><b>' + n + '</b></span>';
-  $('es-line').innerHTML = html + '<i style="' + at(q.a) + '"></i>';
+  for (let n = low; n <= high; n++) html += '<span style="left:' + at(n) + '">' + (n === low || n === high ? '<b>' + n + '</b>' : '') + '</span>';
+  for (const [from, to] of [[low, a], [a, high]]) {
+    html += '<em class="' + (to - from < step / 2 ? 'es-near' : '') + '" style="left:' + at(from) + ';width:' + (100 * (to - from)) / step + '%"><b>' + (to - from) + '</b></em>';
+  }
+  el.innerHTML = html + '<i style="left:' + at(a) + '"><b>' + a + '</b></i>';
 }
 
 function answer(tile) {
@@ -1901,7 +1925,7 @@ function answer(tile) {
   tile.classList.add('is-wrong');
   sfx('wrong');
   $('es-why').textContent = revealText(q);
-  if (q.rung !== 3) drawLine(q);
+  if (q.rung !== 3) drawLine($('es-line'), q.a, STEPS[q.rung]);
   $('es-reveal').hidden = false;
   $('es-next').hidden = false;
   $('es-next').focus({ preventScroll: true });
@@ -1962,6 +1986,7 @@ $('es-tiles').addEventListener('click', (e) => { const t = e.target.closest('.kg
 $('es-easier').addEventListener('click', () => changeRung(-1));
 $('es-tougher').addEventListener('click', () => changeRung(1));
 
+drawLine($('es-example'), 12, 5);
 loadSaved();
 if (window.KidsGames) {
   // A round belongs to the player who started it: drop it so nothing is saved under the new name.
