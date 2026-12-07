@@ -13,7 +13,7 @@ await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'msedge' });
 const N = Number(process.env.N || 150), WORKERS = Number(process.env.WORKERS || 6);
 
-async function run(label, url) {
+async function run(label, url, next) {
   let lost = 0, done = 0;
   await Promise.all(Array.from({ length: WORKERS }, async () => {
     while (done < N) {
@@ -22,14 +22,17 @@ async function run(label, url) {
       const page = await ctx.newPage();
       await page.goto(url);
       await page.evaluate(() => localStorage.setItem('probe', 'x'));
-      await page.reload();
+      if (next) await page.goto(next); else await page.reload();
       if ((await page.evaluate(() => localStorage.getItem('probe'))) !== 'x') lost += 1;
       await ctx.close();
     }
   }));
   console.log(label, 'lost', lost, 'of', done);
 }
-await run('file', pathToFileURL(path.join(DOCS, 'index.html')).href);
-await run('http', 'http://127.0.0.1:' + server.address().port + '/index.html');
+const bases = { file: pathToFileURL(DOCS).href + '/', http: 'http://127.0.0.1:' + server.address().port + '/' };
+for (const [label, base] of Object.entries(bases)) {
+  await run(label + ' reload', base + 'index.html');
+  await run(label + ' navigate', base + 'estimation.html', base + 'index.html');
+}
 await browser.close();
 server.close();

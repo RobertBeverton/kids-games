@@ -18,4 +18,4 @@ jobs:
           npm init -y >/dev/null && npm i playwright-core@1.52.0
       - run: |
           export PLAYWRIGHT_CORE="file://$RUNNER_TEMP/pw/node_modules/playwright-core/index.mjs" BROWSER_CHANNEL=chrome
-          for w in 1 4 8; do echo "workers $w"; N=500 WORKERS=$w node tmp-stress/stress.mjs; done
+          N=4000 WORKERS=4 node tmp-stress/stress.mjs
