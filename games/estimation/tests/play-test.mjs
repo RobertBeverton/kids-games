@@ -157,7 +157,8 @@ async function openHow(opts = {}) {
   await o.page.locator('[data-activity="how"]').click();
   return o;
 }
-async function playHow(page, questions, { wrongAt = [], tag }) {
+async function playHow(page, questions, { wrongAt = [], againAt = [0], tag }) {
+  const waited = [];   // per question: how long the choices had been up when we answered, second look included
   for (let i = 0; i < questions.length; i++) {
     const q = questions[i], at = `${tag} how Q${i + 1}`;
     await page.waitForFunction((n) => document.querySelector('#es-progress').getAttribute('aria-label') === 'Question ' + n + ' of 10', i + 1);
@@ -171,10 +172,11 @@ async function playHow(page, questions, { wrongAt = [], tag }) {
     check((await page.locator('#es-tiles .kg-tile').count()) === 0, at + ': choices show while the picture does');
     if (i === 0) await shot(page, tag + '-how-flash');
     await page.locator('#es-tiles .kg-tile').first().waitFor();
+    const choicesAt = Date.now();
     check((await dots(page)) === 0, at + ': the dots are still there with the choices');
     const tiles = (await page.locator('#es-tiles .kg-tile').allInnerTexts()).map(Number);
     check(JSON.stringify(tiles) === JSON.stringify(q.options), `${at}: choices ${tiles}, expected ${q.options}`);
-    if (i === 0) {
+    if (againAt.includes(i)) {
       await page.locator('#es-again-look').click();
       await page.waitForSelector('#es-flash circle', { state: 'attached' });
       check(!(await page.locator('#es-tiles .kg-tile').first().isVisible()), at + ': choices should be put away during a second look');
@@ -182,6 +184,7 @@ async function playHow(page, questions, { wrongAt = [], tag }) {
       check(!(await page.locator('#es-again-look').isVisible()), at + ': only one second look per question');
     }
     const wrong = wrongAt.includes(i);
+    waited.push(Date.now() - choicesAt);
     await page.locator('#es-tiles .kg-tile').nth(wrong ? (q.answerIndex + 1) % 4 : q.answerIndex).click();
     if (wrong) {
       check((await page.locator('#es-why').innerText()) === regroupText(q), at + ': reveal text is wrong');
@@ -192,16 +195,19 @@ async function playHow(page, questions, { wrongAt = [], tag }) {
     }
   }
   await page.waitForSelector('#es-results:not([hidden])');
+  return waited;
 }
 {
   const { ctx, page } = await openHow();
   await fits(page, 'how start');
   check(await page.locator('#es-example-how').isVisible() && !(await page.locator('#es-example-about').isVisible()), 'the example should follow the activity');
   await page.locator('#es-play').click();
-  await playHow(page, expectedHow(1), { wrongAt: [1, 4], tag: 'age5' });
+  const waited = await playHow(page, expectedHow(1), { wrongAt: [4, 6], againAt: [0, 1, 2], tag: 'age5' });
   const s = await stored(page);
   check(s.activity === 'how' && s.how.best['1'] === 8 && s.how.rounds['1'] === 1 && Object.keys(s.rounds).length === 0, 'How many? saves its own ladder: ' + JSON.stringify(s.how));
-  check(s.log.length === 10 && s.log.every((t) => t.activity === 'how' && Number.isInteger(t.flash)) && s.log[0].replay === true && s.log[1].replay === false, 'How many? trial log');
+  check(s.log.length === 10 && s.log.every((t) => t.activity === 'how' && Number.isInteger(t.flash)) && s.log[0].replay === true && s.log[3].replay === false, 'How many? trial log');
+  check(s.log[3].flash === 1500, 'right answers after a second look should not shorten the flash: ' + s.log[3].flash);
+  check(s.log[0].ms < waited[0] - FLASH, `the second look should not count in the answer time: logged ${s.log[0].ms} of ${waited[0]}`);
   check(s.flash.structured !== 1500, 'the flash time should have adapted');
   check(/^Level 1 of 3 · Looked for \d\.\d s$/.test(await page.locator('#es-rung').innerText()), 'results line: ' + (await page.locator('#es-rung').innerText()));
   // Stop in the middle of a flash: nothing more appears and nothing is saved

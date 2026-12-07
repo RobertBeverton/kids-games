@@ -62,7 +62,8 @@
 Rob merged PR 1 (#29) and asked for How many? next. Built to the plan's "PR 2" scope.
 
 - Ruling: "never repeat a count in a round" cannot hold (level 1 has five counts, a round has ten questions): never the same count twice in a row instead. Cost if wrong: counts feel repetitive.
-- Ruling: the four choices are neighbouring numbers, low to high, answer in each place equally often. Cost if wrong: too close for the youngest.
+- Ruling: the four choices are neighbouring numbers, low to high, all inside the level's range, answer in each place equally often. Cost if wrong: too close for the youngest, and the smallest and biggest counts come up less often.
 - Ruling: scattered dots are 2 to 4 groups of 2 to 5, each laid out like a die face in its own quarter; no free scatter until level 4+. Cost if wrong: groups too easy.
 - Ruling: About how much? keeps its place at the top of the save, How many? sits under `how`, so existing progress carries over untouched.
-- Ruling: the flash times change only when a round is finished. The results line shows the frames/dice time, not the scatter time.
+- Ruling: the flash time adapts during a round and is saved when the round finishes. The results line shows the frames/dice time, not the scatter time.
+- Review fixes: choices outside the level gave the answer away (level 1, "6 7 8 9" always meant 6); a right answer after Look again no longer shortens the flash; second looks no longer count in answer time; the group explanation reads in picture order; small groups no longer line up into one row.

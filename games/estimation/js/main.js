@@ -89,7 +89,7 @@ function showChoices() {
 
 // Tap, short wait, the picture, a short blank, then the choices. A second look replays it with the choices put away.
 function flash() {
-  const q = round.questions[round.i];
+  const q = round.questions[round.i], began = performance.now();
   $('es-look').hidden = true;
   $('es-again-look').hidden = true;
   $('es-tiles').style.visibility = 'hidden';
@@ -100,6 +100,7 @@ function flash() {
       $('es-flash').innerHTML = '';
       later(() => {
         if (!$('es-tiles').children.length) showChoices();
+        else round.shownAt += performance.now() - began;   // a second look is not thinking time
         $('es-tiles').style.visibility = '';
         $('es-again-look').hidden = round.replayed;
         say('Pick how many.');
@@ -130,9 +131,11 @@ function answer(tile) {
   if (how) {
     const family = familyOf(q);
     Object.assign(trial, { replay: round.replayed, flash: round.flash[family] });
-    round.streak[family] = ok ? round.streak[family] + 1 : 0;
-    round.flash[family] = nextFlash(round.flash[family], family, ok, round.streak[family]);
-    round.streak[family] %= 3;
+    if (!(ok && round.replayed)) {   // right after a second look says nothing about whether the flash can be shorter
+      round.streak[family] = ok ? round.streak[family] + 1 : 0;
+      round.flash[family] = nextFlash(round.flash[family], family, ok, round.streak[family]);
+      round.streak[family] %= 3;
+    }
   }
   round.trials.push(trial);
   const tiles = [...$('es-tiles').children];

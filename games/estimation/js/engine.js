@@ -186,17 +186,18 @@ function makeGroups(n, rng) {
   const k = pick([2, 3, 4].filter((x) => 2 * x <= n && n <= 5 * x), rng);
   const sizes = Array(k).fill(2);
   for (let left = n - 2 * k; left > 0; left--) sizes[pick(span(0, k - 1).filter((i) => sizes[i] < 5), rng)] += 1;
-  const spots = shuffle([0, 1, 2, 3], rng);
+  const spots = shuffle([0, 1, 2, 3], rng).slice(0, k).sort();   // reading order, so the explanation matches the picture
   return sizes.map((size, i) => ({ size, spot: spots[i], dx: Math.round(rng() * 6) - 3, dy: Math.round(rng() * 6) - 3 }));
 }
 
-// Four neighbouring counts; the answer's place is picked first. Never the same count twice in a row.
+// Four neighbouring counts, all inside the level, picked before the answer: otherwise some sets give it away
+// ("6 7 8 9" when the level stops at 6). Never the same count twice in a row.
 export function buildHowMany(rung, rng, previous) {
-  const { counts, layouts } = HOW_RUNGS[rung];
-  const slot = Math.floor(rng() * 4);
-  const n = pick(span(...counts).filter((x) => x - slot >= 1 && x !== previous), rng);
+  const { counts: [lowest, highest], layouts } = HOW_RUNGS[rung];
+  const first = pick(span(lowest, highest - 3), rng), options = span(first, first + 3);
+  const n = pick(options.filter((x) => x !== previous), rng);
   const layout = pick(layouts.filter((l) => l !== 'dice' || n <= 6), rng);
-  const q = { rung, n, text: String(n), layout, options: span(n - slot, n - slot + 3), answerIndex: slot };
+  const q = { rung, n, text: String(n), layout, options, answerIndex: n - first };
   return layout === 'groups' ? { ...q, groups: makeGroups(n, rng) } : q;
 }
 

@@ -23,6 +23,19 @@ for (const rung of [1, 2, 3]) {
         assert.ok(Math.abs(share - 0.25) < 0.03, slot + ': ' + share);
       }
     });
+    it('never lets the four choices give the answer away', () => {
+      const [lo, hi] = RANGE[rung], sets = new Map();
+      for (const q of qs) {
+        assert.ok(q.options[0] >= lo && q.options[3] <= hi, 'a choice outside the level can be ruled out: ' + q.options);
+        const key = q.options.join();
+        if (!sets.has(key)) sets.set(key, [0, 0, 0, 0]);
+        sets.get(key)[q.answerIndex] += 1;
+      }
+      for (const [key, places] of sets) {
+        const all = places.reduce((a, b) => a + b);
+        assert.ok(Math.max(...places) / all < 0.32, key + ': ' + places);
+      }
+    });
     it('keeps to its counts and layouts, and uses all of them', () => {
       const [lo, hi] = RANGE[rung];
       for (const q of qs) {
@@ -52,6 +65,24 @@ it('splits scattered dots into groups of 2 to 5 in different places', () => {
     assert.ok(q.groups.every((g) => g.size >= 2 && g.size <= 5));
     assert.equal(q.groups.reduce((a, g) => a + g.size, 0), q.n);
     assert.equal(new Set(q.groups.map((g) => g.spot)).size, q.groups.length);
+  }
+});
+
+it('lists scattered groups in reading order: top left, top right, bottom left, bottom right', () => {
+  for (const q of many(3).filter((x) => x.layout === 'groups')) {
+    const spots = q.groups.map((g) => g.spot);
+    assert.deepEqual(spots, [...spots].sort());
+  }
+});
+
+it('does not let two small groups in opposite corners read as one row', () => {
+  for (const [a, b] of [[0, 3], [1, 2]]) {
+    for (const [first, second] of [[3, 2], [2, 2], [2, 3], [3, 3]]) {
+      const svg = dotsSvg({ n: first + second, layout: 'groups', groups: [{ size: first, spot: a, dx: 0, dy: 0 }, { size: second, spot: b, dx: 0, dy: 0 }] });
+      const dots = [...svg.matchAll(/cx="([\d.]+)" cy="([\d.]+)"/g)].map((m) => [Number(m[1]), Number(m[2])]);
+      const inLine = dots.filter(([x, y]) => Math.abs(a === 0 ? x - y : x + y - 100) < 1).length;
+      assert.ok(inLine <= 2, `${first}+${second} in ${a} and ${b}: ${inLine} dots in one line`);
+    }
   }
 });
 

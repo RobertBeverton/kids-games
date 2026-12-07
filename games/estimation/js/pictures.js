@@ -28,12 +28,19 @@ function boxes(n, columns) {
   return picture(width, height, body);
 }
 
+// In a group, 3 is a triangle and 2 leans across its corner's diagonal, so two groups never make one long row.
+function groupPips({ size, spot }) {
+  if (size === 3) return [[50, 25], [25, 75], [75, 75]];
+  if (size === 2 && (spot === 0 || spot === 3)) return [[75, 25], [25, 75]];
+  return PIPS[size];
+}
+
 export function dotsSvg(q) {
   if (q.layout === 'frame') return boxes(q.n, 5);
   if (q.layout === 'bar') return boxes(q.n, 10);
   if (q.layout === 'dice') return picture(100, 100, box(0, 0, 100, 100, 16) + PIPS[q.n].map(([x, y]) => dot(x, y, 10)).join(''));
   return picture(100, 100, q.groups.map((g) => {
     const left = (g.spot % 2) * 50 + 5 + g.dx, top = Math.floor(g.spot / 2) * 50 + 5 + g.dy;
-    return PIPS[g.size].map(([x, y]) => dot(left + x * 0.4, top + y * 0.4, 4.5)).join('');
+    return groupPips(g).map(([x, y]) => dot(left + x * 0.4, top + y * 0.4, 4.5)).join('');
   }).join(''));
 }
