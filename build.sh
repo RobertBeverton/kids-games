@@ -109,6 +109,14 @@ else
 fi
 echo ""
 
+# --- Estimation: unit tests (questions, ladder, saved data) ---
+if command -v node >/dev/null 2>&1; then
+  (cd games/estimation/tests && node --test ./*.test.js) || { echo "Error: Estimation tests failed." >&2; exit 1; }
+else
+  echo "  [WARN] node not found: skipped the Estimation tests"
+fi
+echo ""
+
 # --- Create docs directory ---
 mkdir -p "$DOCS_DIR"
 
@@ -643,10 +651,11 @@ fi
 
 # ==========================================================================
 # BUILD 7: Estimation (inline CSS + JS into single HTML), built like Money.
-# JS order matters: dependencies first, main.js last (engine.js and pictures.js are added by later tasks).
+# JS order matters: dependencies first, main.js last (engine.js, then main.js).
 # ==========================================================================
 ES_GAME_DIR="games/estimation"
 ES_JS_FILES=(
+  "js/engine.js"
   "js/main.js"
 )
 
@@ -714,8 +723,7 @@ else
   echo "  [WARN] Shell bar missing"
 fi
 
-# main.js marker for now (no engine yet).
-if grep -q "Estimation: screens" "$DOCS_DIR/estimation.html"; then
+if grep -q "buildRound" "$DOCS_DIR/estimation.html"; then
   echo "  [ok] JS inlined"
 else
   echo "  [WARN] JS not found in output"

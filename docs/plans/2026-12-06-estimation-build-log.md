@@ -26,3 +26,12 @@
 - Ruling: dropped "no more than two in a row in the same slot" — it would let a child rule out a slot.
 - Ruling: the save holds only what About how much? uses (one rung, no activity maps, no flash times). Later activities add keys; `normaliseSave` makes that safe.
 - Note: with 7 current-rung questions per round, the 20-answer window means promotion takes three rounds at rung 2 and up, two at rung 1.
+
+## 2026-12-07: Tasks 5 to 7 (screens and the built-page test)
+
+- Ruling: no `pictures.js`. The reveal's number line is a few lines of HTML and CSS, spanning one step either side of the three choices (not 0-100).
+- Ruling: the start screen is title, one line and Play. There is only one activity, so no tiles.
+- Ruling: a progress square is painted per question answered (DESIGN.md), not per right answer as the plan said.
+- Ruling: the results screen says "Level 1 of 3", not "rung". Right answers move on after 0.9 s.
+- Found by the browser test: phone landscape scrolled (fixed with a two-column grid). Found by eye in screenshots: an empty line under the sum reveal, awkward wrapping, "Play again" on two lines (all fixed).
+- Verified: Estimation unit tests (30) and the built-page play-test (802 checks).

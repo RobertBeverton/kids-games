@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { STEPS, poolFor, buildAbout, buildRound, planRound } from '../js/engine.js';
-import { rng } from './rng.js';
+import { STEPS, poolFor, buildAbout, buildRound, planRound, revealText } from '../js/engine.js';
+import { seededRng as rng } from '../js/engine.js';
 
 const nearest = (x, step) => Math.round(x / step) * step;
 const many = (rung, n = 20000) => { const r = rng(rung), out = []; while (out.length < n) { const used = new Set(); for (let i = 0; i < 10; i++) out.push(buildAbout(rung, r, used)); } return out; };
@@ -58,4 +58,10 @@ it('builds a round from its plan', () => {
   const r = rng(5), plan = planRound(3, r), qs = buildRound(plan, r);
   assert.deepEqual(qs.map((q) => q.rung), plan);
   assert.deepEqual(buildRound(planRound(3, rng(9)), rng(9)), buildRound(planRound(3, rng(9)), rng(9)));
+});
+
+it('explains the strategy, not just the answer', () => {
+  assert.equal(revealText({ rung: 1, a: 8, exact: 8, options: [5, 10, 15], answerIndex: 1 }), '8 is nearest 10.');
+  assert.equal(revealText({ rung: 3, a: 9, b: 7, op: '+', exact: 16, options: [10, 15, 20], answerIndex: 1 }), '9 is about 10.\n7 is about 5.\n10 + 5 = 15, so about 15.');
+  assert.equal(revealText({ rung: 3, a: 20, b: 6, op: '-', exact: 14, options: [15, 20, 25], answerIndex: 0 }), '6 is about 5.\n20 − 5 = 15, so about 15.');
 });

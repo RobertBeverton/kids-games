@@ -1,1 +1,48 @@
-/* Estimation: styles arrive with the screens. */
+/* Estimation: styles. Shared parts live in shared/shell.css (kg-*). Paint is teal. */
+.es-screen[hidden] { display: none !important; }
+#es-settings { flex-direction: column; align-items: center; justify-content: space-between; padding: 0; }
+.es-centre { display: flex; flex-direction: column; align-items: center; gap: var(--s4); text-align: center; }
+#es-settings .es-centre { padding: var(--s5) var(--s4); }
+.es-intro { margin: 0; font-size: var(--t-lead); }
+
+.es-screen--game { height: calc(100dvh - var(--bar-h) - 1px); min-height: 0; padding: var(--s2) var(--s4) calc(var(--s2) + var(--safe-b)); align-items: stretch; }
+.es-play { display: flex; flex-direction: column; height: 100%; min-height: 0; gap: var(--s2); }
+.es-figure { margin: auto 0 0; text-align: center; font-size: clamp(3rem, 14vh, 6rem); font-weight: 700; line-height: 1.1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.es-prompt { margin: 0 0 auto; text-align: center; font-size: var(--t-lead); }
+.es-tiles { --cols: 3; }
+.es-tiles > .kg-tile:last-child:nth-child(odd) { grid-column: auto; }   /* three in a row, not two and a wide one */
+.es-tiles .kg-tile { min-height: 96px; font-size: 2rem; font-weight: 700; }
+.es-reveal { min-height: 120px; text-align: center; }
+.es-reveal[hidden] { display: block !important; visibility: hidden; }   /* keeps the tiles still when the reveal appears */
+.es-why { margin: 0 0 var(--s2); font-size: var(--t-body); white-space: pre-line; }
+.es-line:empty { display: none; }
+#es-results .kg-btn { white-space: nowrap; }
+.es-line { position: relative; height: 56px; margin: 0 var(--s5); }
+.es-line::before { content: ""; position: absolute; left: 0; right: 0; top: 18px; border-top: 3px solid var(--line); }
+.es-line span { position: absolute; top: 10px; height: 19px; border-left: 3px solid var(--line); }
+.es-line span b { position: absolute; top: 22px; left: -1px; transform: translateX(-50%); font-size: var(--t-small); }
+.es-line i { position: absolute; top: 9px; width: 21px; height: 21px; margin-left: -10px; border-radius: 50%; background: var(--paint); border: 3px solid var(--line); box-sizing: border-box; }
+.es-nextdock { min-height: 64px; display: flex; justify-content: center; align-items: center; }
+
+#es-results .es-centre { gap: var(--s3); }
+.es-score, .es-harder { margin: 0; font-size: var(--t-lead); }
+.es-ladder { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s2); margin-top: var(--s4); font-size: var(--t-small); color: var(--ink-2); }
+.es-ladder p { flex-basis: 100%; margin: 0; }
+
+/* A phone on its side: number beside its question, reveal beside Next */
+@media (max-height: 520px) {
+  .es-play { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr auto auto; grid-template-areas: "hud hud" "figure prompt" "tiles tiles" "reveal next"; align-items: center; column-gap: var(--s4); }
+  .es-play > .kg-hud { grid-area: hud; }
+  .es-figure { grid-area: figure; margin: 0; justify-self: end; font-size: 3rem; }
+  .es-prompt { grid-area: prompt; margin: 0; text-align: left; }
+  .es-tiles { grid-area: tiles; }
+  .es-tiles .kg-tile { min-height: 72px; }
+  .es-reveal { grid-area: reveal; min-height: 88px; }
+  .es-why { margin-bottom: 0; }
+  .es-line { height: 48px; }
+  .es-nextdock { grid-area: next; }
+  #es-results { padding-block: var(--s2); }
+  #es-results .es-centre { gap: var(--s2); }
+  .es-ladder { margin-top: 0; align-items: center; }
+  .es-ladder p { flex-basis: auto; }
+}

@@ -1,1 +1,144 @@
-// Estimation: screens arrive in a later task.
+// Estimation: screens
+import { ROUND_LENGTH, TOP_RUNG, STEPS, normaliseSave, applyGap, planRound, buildRound, afterRound, setRung, pushTrial, revealText, seededRng } from './engine.js';
+
+const GAME_ID = 'estimation';
+const RIGHT_PAUSE_MS = 900;
+const $ = (id) => document.getElementById(id);
+const sfx = (n) => { if (window.KidsGames) window.KidsGames.sfx(n); };
+const say = (t) => { if (window.KidsGames) window.KidsGames.say(t); };
+const today = () => new Date().toLocaleDateString('en-CA');   // local YYYY-MM-DD
+const seed = new URLSearchParams(location.search).get('seed');
+const random = seed === null ? Math.random : seededRng(Number(seed));   // ?seed= is for the browser test
+
+let save = normaliseSave(null, null);
+let round = null;   // { questions, i, results, trials, shownAt, answered, timer }
+
+function loadSaved() {
+  const KG = window.KidsGames;
+  let raw = null;
+  try { raw = KG ? KG.loadGameData(GAME_ID) : null; } catch (e) { raw = null; }   // corrupt storage: start from the defaults
+  save = applyGap(normaliseSave(raw, KG ? KG.player : null), today());
+}
+function persist() { try { if (window.KidsGames) window.KidsGames.saveGameData(GAME_ID, save); } catch (e) { /* storage full or blocked: play on */ } }
+function showScreen(id) { for (const s of ['es-settings', 'es-game', 'es-results']) $(s).hidden = s !== id; }
+function squares(on) { return Array.from({ length: ROUND_LENGTH }, (_, i) => (i < on ? '<i class="on"></i>' : '<i></i>')).join(''); }
+
+function startRound() {
+  round = { questions: buildRound(planRound(save.rung, random), random), i: 0, results: [], trials: [] };
+  showScreen('es-game');
+  showQuestion();
+}
+
+function showQuestion() {
+  const q = round.questions[round.i];
+  const prompt = q.rung === 3 ? 'About how much?' : 'Which is nearest?';
+  $('es-figure').textContent = q.text.replace('-', '−');
+  $('es-prompt').textContent = prompt;
+  $('es-progress').innerHTML = squares(round.i);
+  $('es-progress').setAttribute('aria-label', 'Question ' + (round.i + 1) + ' of ' + ROUND_LENGTH);
+  $('es-tiles').innerHTML = q.options.map((n, i) => '<button type="button" class="kg-tile" data-i="' + i + '">' + n + '</button>').join('');
+  $('es-reveal').hidden = true;
+  $('es-why').textContent = '';
+  $('es-line').innerHTML = '';
+  $('es-next').hidden = true;
+  round.answered = false;
+  round.shownAt = performance.now();
+  $('es-prompt').focus({ preventScroll: true });
+  say($('es-figure').textContent + '. ' + prompt);
+}
+
+// For one-number questions: where the number sits between the benchmarks.
+function drawLine(q) {
+  const step = STEPS[q.rung], lo = Math.max(0, q.options[0] - step), hi = q.options[2] + step;
+  const at = (n) => 'left:' + (100 * (n - lo)) / (hi - lo) + '%';
+  let html = '';
+  for (let n = lo; n <= hi; n += step) html += '<span style="' + at(n) + '"><b>' + n + '</b></span>';
+  $('es-line').innerHTML = html + '<i style="' + at(q.a) + '"></i>';
+}
+
+function answer(tile) {
+  if (!round || round.answered) return;
+  round.answered = true;
+  const q = round.questions[round.i];
+  const chosen = Number(tile.dataset.i), ok = chosen === q.answerIndex;
+  round.results.push({ rung: q.rung, ok });
+  round.trials.push({ t: Date.now(), rung: q.rung, q: q.text, ok, ms: Math.round(performance.now() - round.shownAt), dist: chosen - q.answerIndex });
+  const tiles = [...$('es-tiles').children];
+  tiles.forEach((t) => { t.disabled = true; });
+  tiles[q.answerIndex].classList.add('is-right');
+  $('es-progress').innerHTML = squares(round.i + 1);
+  if (ok) {
+    sfx('right');
+    say('Yes!');
+    round.timer = setTimeout(next, RIGHT_PAUSE_MS);
+    return;
+  }
+  tile.classList.add('is-wrong');
+  sfx('wrong');
+  $('es-why').textContent = revealText(q);
+  if (q.rung !== 3) drawLine(q);
+  $('es-reveal').hidden = false;
+  $('es-next').hidden = false;
+  $('es-next').focus({ preventScroll: true });
+  say('Not quite! ' + revealText(q));
+}
+
+function next() {
+  if (!round) return;
+  round.i += 1;
+  if (round.i < ROUND_LENGTH) showQuestion();
+  else finishRound();
+}
+
+function finishRound() {
+  const score = round.results.filter((r) => r.ok).length;
+  const { save: moved, moved: step } = afterRound(save, round.results, today());
+  save = round.trials.reduce(pushTrial, moved);
+  const rungPlayed = step ? save.rung - step : save.rung;
+  persist();
+  try { if (window.KidsGames) window.KidsGames.recordSession(GAME_ID); } catch (e) { /* no hub square, but play goes on */ }
+  round = null;
+  $('es-done-squares').innerHTML = squares(ROUND_LENGTH);
+  $('es-score').textContent = score + ' right. Your best: ' + save.best[rungPlayed] + '.';
+  $('es-harder').hidden = step !== 1;
+  showRung();
+  showScreen('es-results');
+  sfx('win');
+  $('es-again').focus({ preventScroll: true });
+}
+
+function showRung() {
+  $('es-rung').textContent = 'Level ' + save.rung + ' of ' + TOP_RUNG;
+  $('es-easier').disabled = save.rung <= 1;
+  $('es-tougher').disabled = save.rung >= TOP_RUNG;
+}
+function changeRung(delta) {
+  save = { ...setRung(save, delta), last: today() };
+  persist();
+  $('es-harder').hidden = true;
+  showRung();
+  sfx('tap');
+  say($('es-rung').textContent);
+}
+
+// Leaving mid-round saves nothing: no square, no best, no ladder move.
+function leaveRound() {
+  if (round) clearTimeout(round.timer);
+  round = null;
+  showScreen('es-settings');
+}
+
+$('es-play').addEventListener('click', () => { sfx('start'); startRound(); });
+$('es-again').addEventListener('click', () => { sfx('start'); startRound(); });
+$('es-done').addEventListener('click', () => { sfx('tap'); leaveRound(); });
+$('es-stop').addEventListener('click', () => { sfx('tap'); leaveRound(); });
+$('es-next').addEventListener('click', () => { sfx('tap'); next(); });
+$('es-tiles').addEventListener('click', (e) => { const t = e.target.closest('.kg-tile'); if (t) answer(t); });
+$('es-easier').addEventListener('click', () => changeRung(-1));
+$('es-tougher').addEventListener('click', () => changeRung(1));
+
+loadSaved();
+if (window.KidsGames) {
+  // A round belongs to the player who started it: drop it so nothing is saved under the new name.
+  window.KidsGames.onPlayerChange(() => { leaveRound(); loadSaved(); });
+}

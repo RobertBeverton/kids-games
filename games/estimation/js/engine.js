@@ -129,3 +129,23 @@ export function buildRound(plan, rng) {
   const used = new Set();
   return plan.map((rung) => buildAbout(rung, rng, used));
 }
+
+// The reveal teaches the strategy: round first, then work it out.
+export function revealText(q) {
+  const best = q.options[q.answerIndex];
+  if (q.rung !== 3) return `${q.a} is nearest ${best}.`;
+  const [ra, rb] = [nearestTo(q.a, 5), nearestTo(q.b, 5)];
+  const rounded = [[q.a, ra], [q.b, rb]].filter(([n, r]) => n !== r).map(([n, r]) => `${n} is about ${r}.\n`).join('');
+  return `${rounded}${ra} ${q.op === '-' ? '−' : '+'} ${rb} = ${best}, so about ${best}.`;
+}
+
+// mulberry32: the page uses it only for ?seed= (the browser test); tests use it to replay a failure.
+export function seededRng(seed) {
+  let s = seed;
+  return () => {
+    s = (s + 0x6D2B79F5) | 0;
+    let x = Math.imul(s ^ (s >>> 15), 1 | s);
+    x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
+    return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+  };
+}

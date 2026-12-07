@@ -2,7 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { ROUND_LENGTH, LOG_MAX, WINDOW, defaultsFor, normaliseSave, applyGap, planRound, afterRound, setRung, pushTrial } from '../js/engine.js';
 
-import { rng } from './rng.js';
+import { seededRng as rng } from '../js/engine.js';
 const DAY = '2026-12-07';
 const at = (rung) => ({ ...normaliseSave(null, null), rung });
 const round = (save, right, n = save.rung === 1 ? 10 : 7) => afterRound(save, [...Array(n)].map((_, i) => ({ rung: save.rung, ok: i < right })).concat([...Array(10 - n)].map(() => ({ rung: 1, ok: false }))), DAY);
