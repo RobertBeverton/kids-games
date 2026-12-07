@@ -1,0 +1,62 @@
+/* Estimation: styles. Shared parts live in shared/shell.css (kg-*). Paint is teal. */
+.es-screen[hidden] { display: none !important; }
+#es-settings { flex-direction: column; align-items: center; justify-content: space-between; padding: 0; }
+#es-settings > .kg-wrap { flex: 1; justify-content: center; }
+.es-centre { display: flex; flex-direction: column; align-items: center; gap: var(--s4); text-align: center; }
+#es-settings .es-centre { padding: var(--s5) var(--s4); }
+.es-intro { margin: 0; font-size: var(--t-lead); }
+
+.es-screen--game { height: calc(100dvh - var(--bar-h) - 1px); min-height: 0; padding: var(--s2) var(--s4) calc(var(--s2) + var(--safe-b)); align-items: stretch; }
+.es-play { display: flex; flex-direction: column; height: 100%; min-height: 0; gap: var(--s2); }
+.es-figure { margin: auto 0 0; text-align: center; font-size: clamp(3rem, 14vh, 6rem); font-weight: 700; line-height: 1.1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.es-prompt { margin: 0 0 auto; text-align: center; font-size: var(--t-lead); }
+.es-tiles { --cols: 3; }
+.es-tiles > .kg-tile:last-child:nth-child(odd) { grid-column: auto; }   /* three in a row, not two and a wide one */
+.es-tiles .kg-tile { min-height: 96px; font-size: 2rem; font-weight: 700; padding-top: var(--s4); }   /* digits sit clear of the tick */
+.es-reveal { min-height: 120px; text-align: center; }
+.es-reveal[hidden] { display: block !important; visibility: hidden; }   /* keeps the tiles still when the reveal appears */
+.es-why { margin: 0 0 var(--s2); font-size: var(--t-body); white-space: pre-line; }
+.es-line:empty { display: none; }
+#es-results .kg-btn { white-space: nowrap; }
+.es-line { position: relative; height: 88px; margin: 0 var(--s5); font-weight: 700; }
+.es-line::before { content: ""; position: absolute; left: 0; right: 0; top: 42px; border-top: 3px solid var(--line); }
+.es-line span { position: absolute; top: 37px; height: 13px; margin-left: -1px; border-left: 2px solid var(--line); }
+.es-line span b { position: absolute; top: 20px; left: 0; transform: translateX(-50%); font-size: var(--t-lead); line-height: 1; }
+.es-line i { position: absolute; top: 33px; width: 21px; height: 21px; margin-left: -10px; border-radius: 50%; background: var(--paint); border: 3px solid var(--line); box-sizing: border-box; font-style: normal; }
+.es-line i b { position: absolute; top: 24px; left: 50%; transform: translateX(-50%); font-size: var(--t-small); }
+/* the jump to each benchmark: the shorter one is painted */
+.es-line em { position: absolute; top: 24px; height: 19px; box-sizing: border-box; border: 3px dashed var(--line); border-bottom: 0; border-radius: 50% 50% 0 0 / 100% 100% 0 0; }
+.es-line em b { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); font-size: var(--t-lead); font-style: normal; line-height: 1.1; }
+.es-line em.es-near { border-style: solid; border-color: var(--paint); border-width: 4px 4px 0; }
+.es-example { width: 100%; max-width: 480px; }
+.es-example .es-why { margin: var(--s2) 0 0; }
+.es-nextdock { min-height: 64px; display: flex; justify-content: center; align-items: center; }
+
+#es-results .es-centre { gap: var(--s3); }
+.es-score, .es-harder { margin: 0; font-size: var(--t-lead); }
+.es-ladder { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s2); margin-top: var(--s4); font-size: var(--t-small); color: var(--ink-2); }
+.es-ladder p { flex-basis: 100%; margin: 0; }
+
+/* A phone on its side: number beside its question, reveal beside Next */
+@media (max-height: 520px) {
+  .es-play { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr auto auto; grid-template-areas: "hud next" "figure prompt" "tiles tiles" "reveal reveal"; align-items: center; column-gap: var(--s4); row-gap: var(--s1); }
+  .es-play > .kg-hud { grid-area: hud; }
+  .es-figure { grid-area: figure; margin: 0; justify-self: end; font-size: 2.25rem; }
+  .es-prompt { grid-area: prompt; margin: 0; text-align: left; }
+  .es-tiles { grid-area: tiles; }
+  .es-tiles .kg-tile { min-height: 64px; }
+  .es-reveal { grid-area: reveal; min-height: 88px; display: flex; justify-content: center; align-items: center; gap: var(--s4); }   /* line and words side by side */
+  .es-line { order: -1; flex: 1; }
+  .es-why { margin-bottom: 0; font-size: var(--t-small); line-height: 1.2; }
+  .es-line { height: 80px; }
+  #es-settings .kg-title .mk { width: 40px; height: 40px; }
+  #es-settings .kg-dock .kg-btn { min-height: 52px; }
+  .es-example .es-why { margin-top: 0; }
+  #es-settings .es-centre { padding-block: var(--s2); gap: var(--s2); }
+  .es-nextdock { grid-area: next; min-height: 52px; justify-content: flex-end; }
+  .es-nextdock .kg-btn { min-height: 48px; }
+  #es-results { padding-block: var(--s2); }
+  #es-results .es-centre { gap: var(--s2); }
+  .es-ladder { margin-top: 0; align-items: center; }
+  .es-ladder p { flex-basis: auto; }
+}

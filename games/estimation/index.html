@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="colourful-light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Estimation</title>
+<link rel="stylesheet" href="../../shared/tokens.css">
+<link rel="stylesheet" href="../../shared/shell.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="estimation" data-page-title="Estimation" data-paint="teal">
+
+<!-- Shell bar injected by build script -->
+
+<div id="es-app">
+
+  <!-- SCREEN 1: start. One activity so far, so there is nothing to choose. -->
+  <div id="es-settings" class="kg-screen es-screen">
+    <div class="kg-wrap es-centre">
+      <h1 class="kg-title kg-title--paint"><svg class="mk" aria-hidden="true"><use href="#m-estimation"/></svg>Estimation</h1>
+      <p class="es-intro">Pick the one that is about right.</p>
+      <div class="es-example" role="img" aria-label="12 is 2 from 10 and 3 from 15, so 10 is nearest.">
+        <div class="es-line" id="es-example" aria-hidden="true"></div>
+        <p class="es-why" aria-hidden="true">10 is nearest.</p>
+      </div>
+    </div>
+    <div class="kg-dock">
+      <button class="kg-btn kg-btn--block" id="es-play" type="button"><svg class="ic ic--lg" aria-hidden="true"><use href="#i-play"/></svg><span>Play!</span></button>
+    </div>
+  </div>
+
+  <!-- SCREEN 2: the game -->
+  <div id="es-game" class="kg-screen es-screen es-screen--game" hidden>
+    <div class="kg-wrap es-play">
+      <div class="kg-hud">
+        <button type="button" class="kg-iconbtn" id="es-stop" aria-label="Stop playing"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
+        <span class="kg-squares" id="es-progress" role="img"></span>
+      </div>
+      <p class="es-figure" id="es-figure"></p>
+      <h2 class="es-prompt" id="es-prompt" tabindex="-1"></h2>
+      <div class="kg-tiles es-tiles" id="es-tiles" role="group" aria-label="Choices"></div>
+      <div class="es-reveal" id="es-reveal" hidden>
+        <p class="es-why" id="es-why"></p>
+        <div class="es-line" id="es-line" aria-hidden="true"></div>
+      </div>
+      <div class="es-nextdock">
+        <button type="button" class="kg-btn" id="es-next" hidden><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span>Next</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 3: results -->
+  <div id="es-results" class="kg-screen es-screen" hidden>
+    <div class="kg-wrap es-centre">
+      <h2 class="kg-title">Well done!</h2>
+      <span class="kg-squares" id="es-done-squares" role="img" aria-label="Ten questions done"></span>
+      <p class="es-score" id="es-score"></p>
+      <p class="es-harder" id="es-harder" hidden>Next time: a little harder.</p>
+      <div class="kg-actions">
+        <button type="button" class="kg-btn" id="es-again"><svg class="ic" aria-hidden="true"><use href="#i-replay"/></svg><span>Play again</span></button>
+        <button type="button" class="kg-btn kg-btn--ghost" id="es-done"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg><span>Done</span></button>
+      </div>
+      <div class="es-ladder">
+        <p id="es-rung"></p>
+        <button type="button" class="kg-btn kg-btn--ghost" id="es-easier">Easier</button>
+        <button type="button" class="kg-btn kg-btn--ghost" id="es-tougher">Harder</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
