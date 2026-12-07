@@ -1,0 +1,21 @@
+name: tmp-stress
+on:
+  push:
+    branches: [fix/flaky-browser-tests]
+permissions:
+  contents: read
+jobs:
+  stress:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: bash build.sh
+      - run: |
+          mkdir "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw"
+          npm init -y >/dev/null && npm i playwright-core@1.52.0
+      - run: |
+          export PLAYWRIGHT_CORE="file://$RUNNER_TEMP/pw/node_modules/playwright-core/index.mjs" BROWSER_CHANNEL=chrome
+          for w in 1 4 8; do echo "workers $w"; N=500 WORKERS=$w node tmp-stress/stress.mjs; done
