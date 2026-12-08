@@ -33,17 +33,17 @@ function normaliseTrack(raw, player) {
     bad: Number.isInteger(r.bad) && r.bad > 0 ? Math.min(r.bad, DEMOTE_ROUNDS) : 0,
     rounds: perRung(r.rounds, 1e6),
     best: perRung(r.best, ROUND_LENGTH),
+    points: perRung(r.points, 3 * ROUND_LENGTH),   // How many? only
   };
 }
 
 export function normaliseSave(raw, player) {
   const r = isMap(raw) ? raw : {};
-  const flash = isMap(r.flash) ? r.flash : {};
   return {
     v: 1,
     ...normaliseTrack(r, player),
     how: normaliseTrack(r.how, player),
-    flash: { structured: clampFlash(flash.structured, 'structured'), scatter: clampFlash(flash.scatter, 'scatter') },
+    flash: clampFlash(isMap(r.flash) ? r.flash.structured : r.flash),   // older saves kept two times
     activity: r.activity === 'how' ? 'how' : 'about',
     last: /^\d{4}-\d\d-\d\d$/.test(r.last) && !Number.isNaN(Date.parse(r.last)) ? r.last : null,
     log: Array.isArray(r.log) ? r.log.filter(isMap).slice(-LOG_MAX) : [],
@@ -79,7 +79,7 @@ export function planRound(rung, rng) {
   return shuffle([...Array(ROUND_LENGTH - below.length).fill(rung), ...below], rng);
 }
 
-// results: [{ rung, ok }] for the round just finished. Returns { save, moved: 1 | 0 | -1 }.
+// results: [{ rung, ok, points? }] for the round just finished. Returns { save, moved: 1 | 0 | -1 }.
 export function afterRound(save, results, today) {
   const rung = save.rung;
   const mine = results.filter((x) => x.rung === rung).map((x) => !!x.ok);
@@ -93,6 +93,10 @@ export function afterRound(save, results, today) {
     best: { ...save.best, [rung]: Math.max(save.best[rung] || 0, score) },
     last: today,
   };
+  if (results.some((x) => x.points !== undefined)) {
+    const points = results.reduce((sum, x) => sum + x.points, 0);
+    next.points = { ...save.points, [rung]: Math.max(save.points[rung] || 0, points) };
+  }
   const up = rung < TOP_RUNG && next.rounds[rung] >= PROMOTE_MIN_ROUNDS && next.recent.length >= WINDOW
     && next.recent.filter(Boolean).length >= PROMOTE_RATE * WINDOW;
   const down = !up && rung > 1 && next.bad >= DEMOTE_ROUNDS;
@@ -102,6 +106,14 @@ export function afterRound(save, results, today) {
 
 export function setRung(save, delta) {
   return { ...save, rung: clampRung(save.rung + delta), recent: [], bad: 0 };
+}
+
+// The level buttons on the start page. Going up in How many? eases a short flash, as moving up by play does.
+export function pickLevel(save, activity, level, today) {
+  const track = trackOf(save, activity), delta = level - track.rung;
+  if (!delta) return save;
+  const next = { ...putTrack(save, activity, setRung(track, delta)), last: today };
+  return activity === 'how' && delta > 0 ? { ...next, flash: afterPromotion(next.flash) } : next;
 }
 
 export function pushTrial(save, entry) {
@@ -171,62 +183,67 @@ export function revealText(q) {
 
 // ---- How many? ----
 
-export const TIMING = { structured: { start: 1500, floor: 600, ceiling: 3000 }, scatter: { start: 1000, floor: 500, ceiling: 1500 } };   // ms, guesses to tune with the children
+export const TIMING = { start: 1500, floor: 600, ceiling: 3000 };   // ms the dots show; guesses to tune with the children
 export const LOOK_DELAY_MS = 300;
-export const MASK_MS = 150;
+export const MASK_MS = 250;                   // a jumble of dots, so there is no after-image left to count
+const FAST_MS = 3000, STEADY_MS = 5000;       // answer times worth 3 and 2 points
+// The number of dice is fixed per level, so the layout never narrows down the answer.
 const HOW_RUNGS = {
-  1: { counts: [2, 6], layouts: ['dice', 'frame'] },
-  2: { counts: [2, 10], layouts: ['bar', 'dice', 'frame'] },
-  3: { counts: [5, 15], layouts: ['bar', 'frame', 'groups'] },
+  1: { counts: [2, 6], dice: 1, layouts: ['dice', 'frame'] },
+  2: { counts: [3, 10], dice: 2, layouts: ['dice', 'dice', 'frame'] },
+  3: { counts: [7, 15], dice: 3, layouts: ['dice', 'dice', 'frame'] },
 };
 const pick = (list, rng) => list[Math.floor(rng() * list.length)];
 
-// Scattered dots come in 2 to 4 groups of 2 to 5, so there is something to see at a glance.
-function makeGroups(n, rng) {
-  const k = pick([2, 3, 4].filter((x) => 2 * x <= n && n <= 5 * x), rng);
-  const sizes = Array(k).fill(2);
-  for (let left = n - 2 * k; left > 0; left--) sizes[pick(span(0, k - 1).filter((i) => sizes[i] < 5), rng)] += 1;
-  const spots = shuffle([0, 1, 2, 3], rng).slice(0, k).sort();   // reading order, so the explanation matches the picture
-  return sizes.map((size, i) => ({ size, spot: spots[i], dx: Math.round(rng() * 6) - 3, dy: Math.round(rng() * 6) - 3 }));
+// k die faces adding up to n.
+function splitDice(n, k, rng) {
+  const out = [];
+  for (let left = n, rest = k - 1; rest >= 0; rest--) {
+    const face = pick(span(Math.max(1, left - 6 * rest), Math.min(6, left - rest)), rng);
+    out.push(face);
+    left -= face;
+  }
+  return shuffle(out, rng);
 }
 
 // Four neighbouring counts, all inside the level, picked before the answer: otherwise some sets give it away
-// ("6 7 8 9" when the level stops at 6). Never the same count twice in a row.
-export function buildHowMany(rung, rng, previous) {
-  const { counts: [lowest, highest], layouts } = HOW_RUNGS[rung];
+// ("6 7 8 9" when the level stops at 6). A count may repeat: ruling the last one out would be a clue.
+function buildHowMany(rung, rng) {
+  const { counts: [lowest, highest], dice, layouts } = HOW_RUNGS[rung];
   const first = pick(span(lowest, highest - 3), rng), options = span(first, first + 3);
-  const n = pick(options.filter((x) => x !== previous), rng);
-  const layout = pick(layouts.filter((l) => l !== 'dice' || n <= 6), rng);
+  const n = pick(options, rng);
+  const layout = pick(layouts, rng);
   const q = { rung, n, text: String(n), layout, options, answerIndex: n - first };
-  return layout === 'groups' ? { ...q, groups: makeGroups(n, rng) } : q;
+  return layout === 'dice' ? { ...q, dice: splitDice(n, dice, rng) } : q;
 }
 
-export function buildHowRound(plan, rng) {
-  const out = [];
-  for (const rung of plan) out.push(buildHowMany(rung, rng, out.length ? out[out.length - 1].n : 0));
-  return out;
-}
+export const buildHowRound = (plan, rng) => plan.map((rung) => buildHowMany(rung, rng));
 
 export function regroupText(q) {
   const { n, layout } = q;
-  if (layout === 'groups') return `${n} = ${q.groups.map((g) => g.size).join(' + ')}`;
+  if (layout === 'dice' && q.dice.length > 1) return `${n} = ${q.dice.join(' + ')}`;
   if (n <= 5) return `There were ${n}.`;
   if (layout === 'dice') return `${n} = 3 + 3`;
   const first = n > 10 ? 10 : 5;
   return `${n} = ${first} + ${n - first}`;
 }
 
-export const familyOf = (q) => (q.layout === 'groups' ? 'scatter' : 'structured');
-function clampFlash(ms, family) {
-  const t = TIMING[family];
-  return Number.isFinite(ms) ? Math.round(Math.min(t.ceiling, Math.max(t.floor, ms))) : t.start;
+function clampFlash(ms) {
+  return Number.isFinite(ms) ? Math.round(Math.min(TIMING.ceiling, Math.max(TIMING.floor, ms))) : TIMING.start;
 }
 // streak: right answers in a row, counting this one
-export function nextFlash(ms, family, correct, streak) {
-  if (!correct) return clampFlash(ms * 1.2, family);
-  return streak >= 3 ? clampFlash(ms * 0.85, family) : ms;
+export function nextFlash(ms, correct, streak) {
+  if (!correct) return clampFlash(ms * 1.2);
+  return streak >= 3 ? clampFlash(ms * 0.85) : ms;
 }
-export const afterPromotion = (ms, family) => Math.max(ms, Math.round((ms + TIMING[family].start) / 2));
+export const afterPromotion = (ms) => Math.max(ms, Math.round((ms + TIMING.start) / 2));
+
+// ms: from the choices appearing to the tap. A second look gives time to count, so it is worth one.
+export function pointsFor(ok, ms, replayed) {
+  if (!ok) return 0;
+  if (replayed) return 1;
+  return ms <= FAST_MS ? 3 : ms <= STEADY_MS ? 2 : 1;
+}
 
 // mulberry32: the page uses it only for ?seed= (the browser test); tests use it to replay a failure.
 export function seededRng(seed) {

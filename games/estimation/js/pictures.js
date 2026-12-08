@@ -13,34 +13,34 @@ const dot = (x, y, r) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '"/>'
 const box = (x, y, w, h, round) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + round + '"/>';
 const picture = (w, h, body) => '<svg class="es-dots" viewBox="-2 -2 ' + (w + 4) + ' ' + (h + 4) + '" aria-hidden="true">' + body + '</svg>';
 
-// Ten-frames (two rows of five) and bars (a row of ten with a gap after five). Over ten starts a second one.
-function boxes(n, columns) {
-  const total = n > 10 ? 20 : 10;
-  let body = '', width = 0, height = 0;
+// Ten-frames: two rows of five, and a second frame below for the level that goes past ten.
+function frames(n, total) {
+  let body = '';
   for (let i = 0; i < total; i++) {
-    const inTen = i % 10, column = inTen % columns, row = Math.floor(inTen / columns);
-    const x = column * 20 + (columns === 10 && column >= 5 ? 8 : 0);
-    const y = row * 20 + Math.floor(i / 10) * (columns === 10 ? 28 : 48);
+    const x = (i % 5) * 20, y = Math.floor((i % 10) / 5) * 20 + Math.floor(i / 10) * 48;
     body += box(x, y, 20, 20, 2) + (i < n ? dot(x + 10, y + 10, 7) : '');
-    width = Math.max(width, x + 20);
-    height = Math.max(height, y + 20);
   }
-  return picture(width, height, body);
+  return picture(100, total > 10 ? 88 : 40, body);
 }
 
-// In a group, 3 is a triangle and 2 leans across its corner's diagonal, so two groups never make one long row.
-function groupPips({ size, spot }) {
-  if (size === 3) return [[50, 25], [25, 75], [75, 75]];
-  if (size === 2 && (spot === 0 || spot === 3)) return [[75, 25], [25, 75]];
-  return PIPS[size];
+// Where one, two or three dice sit: apart, and never in a straight row.
+const SPOTS = { 1: [[0, 0]], 2: [[0, 0], [115, 115]], 3: [[57.5, 0], [0, 115], [115, 115]] };
+
+// A fixed jumble of dots that fills whatever shape the stage is, to wipe the picture just seen.
+export function maskSvg() {
+  let body = '';
+  for (let i = 0; i < 80; i++) {
+    const column = i % 10, row = Math.floor(i / 10);
+    body += dot(column * 20 + 10 + ((i * 37) % 13) - 6, row * 20 + 10 + ((i * 53) % 11) - 5, 5 + ((i * 7) % 4));
+  }
+  return '<svg class="es-mask" viewBox="0 0 200 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + body + '</svg>';
 }
 
 export function dotsSvg(q) {
-  if (q.layout === 'frame') return boxes(q.n, 5);
-  if (q.layout === 'bar') return boxes(q.n, 10);
-  if (q.layout === 'dice') return picture(100, 100, box(0, 0, 100, 100, 16) + PIPS[q.n].map(([x, y]) => dot(x, y, 10)).join(''));
-  return picture(100, 100, q.groups.map((g) => {
-    const left = (g.spot % 2) * 50 + 5 + g.dx, top = Math.floor(g.spot / 2) * 50 + 5 + g.dy;
-    return groupPips(g).map(([x, y]) => dot(left + x * 0.4, top + y * 0.4, 4.5)).join('');
+  if (q.layout === 'frame') return frames(q.n, q.rung === 3 ? 20 : 10);
+  const spots = SPOTS[q.dice.length], size = q.dice.length === 1 ? 100 : 215;
+  return picture(size, size, q.dice.map((face, i) => {
+    const [left, top] = spots[i];
+    return box(left, top, 100, 100, 16) + PIPS[face].map(([x, y]) => dot(left + x, top + y, 10)).join('');
   }).join(''));
 }

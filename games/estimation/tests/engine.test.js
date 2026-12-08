@@ -74,7 +74,7 @@ describe('moving up and down the ladder', () => {
     const s = round(round(at(1), 7).save, 5).save;
     assert.deepEqual([s.best[1], s.rounds[1], s.last], [7, 2, DAY]);
   });
-  it('Easier and Harder move one rung, stay in range and clear the window', () => {
+  it('setRung moves a rung, stays in range and clears the window', () => {
     const s = { ...at(2), recent: [true, true], bad: 1 };
     assert.deepEqual([setRung(s, 1).rung, setRung(s, -1).rung, setRung(at(3), 1).rung, setRung(at(1), -1).rung], [3, 1, 3, 1]);
     assert.deepEqual([setRung(s, 1).recent, setRung(s, 1).bad], [[], 0]);
